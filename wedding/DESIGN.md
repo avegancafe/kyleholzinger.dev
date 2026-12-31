@@ -12,7 +12,7 @@ Four ideas carry it:
 
 1. **Space does the organizing.** No boxes, lines, cards or tints. If two things need separating, move them apart.
 2. **Two voices.** The script says how it feels. The capitals say what a guest needs to know.
-3. **The script breaks the edge.** It always crosses a picture or a line of capitals. That overlap is the signature.
+3. **The script breaks the edge.** Where there is a picture, the script crosses it. That overlap is the signature. Where there is none, the script stands alone on open paper.
 4. **Pictures are objects.** Square corners, no frame, no shadow, set down on the paper with words hung from their edges.
 
 ## Color
@@ -69,10 +69,12 @@ Measured on the artwork as a share of its width, then used as the page's own pro
 
 ## Pictures
 
-- **Black and white** for the photo booth feel: a set of same-size, nearly square frames set close together. The pets use this.
-- **Color** for the album, with two larger pictures first. Don't mix color and black and white inside a set.
-- **Drawings made of characters** belong here too. In one black ink they do the work of the black and white photos, so they stay in the opening and at the top of The day and Travel.
-- **Captions run vertically** up the left edge, reading from the bottom. When a picture is too short for its caption, as the wide drawings are on a phone, the caption goes underneath on the right.
+- **Photographs only.** The drawings made of characters belong to the terminal look. They never appear here.
+- **Black and white** for the photo booth feel: the opening, and the pets as a set of same-size, nearly square frames set close together.
+- **Color** for the picture that opens The day, and for the album. Don't mix color and black and white inside a set.
+- **Leave light space at the top** of a picture that the script crosses, like sky or a pale wall. Red gets lost on brick or dark water.
+- **Not every section needs one.** The next day and Travel open with the script and space.
+- **Captions run vertically** up the left edge, reading from the bottom. Keep them shorter than the picture is tall.
 
 ## Copy can change
 
@@ -90,3 +92,4 @@ Two phrases are kept on one line: "Oh hello there" and "are getting married". If
 - Use the script twice in one view, or at a small size.
 - Add borders, rounded corners, shadows or a tinted panel.
 - Rebuild either printed piece on the page.
+- Use the character drawings from the terminal look.

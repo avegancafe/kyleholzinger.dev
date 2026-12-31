@@ -396,8 +396,7 @@
          portrait's parent so the fit script sizes it to the mat, not the
          padded plate. */
       .doorway-plate ascii-art,
-      .doorway-plate scroll-art,
-      .doorway-plate noscript img {
+      .doorway-plate scroll-art {
         display: block;
         width: 100%;
       }
@@ -406,14 +405,6 @@
       .doorway-plate scroll-art {
         --ascii-ink: var(--ink);
         background: var(--paper);
-      }
-
-      .doorway-plate noscript img {
-        position: absolute;
-        inset: 0;
-        height: 100%;
-        object-fit: cover;
-        object-position: center bottom;
       }
 
       .doorway-hail {
@@ -950,10 +941,21 @@
       }
 
       :where(:root:not([data-theme="hacker"])) .mark.is-live .mark-anim {
-        --ascii-ink: var(--red);
-        top: 2px;
-        margin-block: -19px;
-        transform: scale(0.8);
+        top: -1px;
+        line-height: 0;
+      }
+
+      .heart {
+        width: 17px;
+        height: auto;
+        fill: var(--red);
+        animation: beat 1.1s ease-in-out infinite;
+      }
+
+      @keyframes beat {
+        0%, 40%, 100% { transform: none; }
+        15% { transform: scale(1.22); }
+        28% { transform: scale(0.96); }
       }
 
       /* ---- opening: a portrait, the script across its top edge, and a word
@@ -981,16 +983,13 @@
         min-height: 0;
       }
 
-      :where(:root:not([data-theme="hacker"])) .doorway-plate scroll-art {
-        background: none;
-        filter: grayscale(1) contrast(1.15);
-      }
-
-      :where(:root:not([data-theme="hacker"])) .doorway-plate noscript img {
-        position: static;
-        height: auto;
+      :where(:root:not([data-theme="hacker"])) .doorway-plate img {
+        display: block;
+        width: 100%;
         aspect-ratio: 6 / 5;
-        filter: grayscale(1);
+        object-fit: cover;
+        object-position: center bottom;
+        filter: grayscale(1) contrast(1.08);
       }
 
       :where(:root:not([data-theme="hacker"])) .doorway-hail {
@@ -1161,15 +1160,15 @@
         letter-spacing: -0.035em;
       }
 
-      :where(:root:not([data-theme="hacker"])) .lead > h2:has(+ .art:not(.hack)) {
+      :where(:root:not([data-theme="hacker"])) .pictured > h2 {
         margin: 0 0 -0.34em clamp(24px, 9vw, 150px);
       }
 
-      :where(:root:not([data-theme="hacker"])) .lead > .art {
+      :where(:root:not([data-theme="hacker"])) .pictured > .photo {
         grid-column: 1;
       }
 
-      :where(:root:not([data-theme="hacker"])) .lead > .art:not(.hack) + .prose {
+      :where(:root:not([data-theme="hacker"])) .pictured > .prose {
         grid-column: 2;
         /* long copy starts below the script instead of running into it */
         padding-top: 5.4vw;
@@ -1190,19 +1189,21 @@
       /* ---- pictures: square edges, no frame, the caption set vertically
               along the left side */
 
-      :where(:root:not([data-theme="hacker"])) .art {
+      :where(:root:not([data-theme="hacker"])) .photo {
         position: relative;
         margin: 0 0 0 var(--spine);
-        border: 0;
-        background: none;
       }
 
-      :where(:root:not([data-theme="hacker"])) .art ascii-art {
-        margin: 0;
-        background: none;
+      :where(:root:not([data-theme="hacker"])) .photo img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 10 / 11;
+        object-fit: cover;
+        /* leaves open sky at the top, where the script crosses */
+        object-position: 50% 76%;
       }
 
-      :where(:root:not([data-theme="hacker"])) .art figcaption,
+      :where(:root:not([data-theme="hacker"])) .photo figcaption,
       :where(:root:not([data-theme="hacker"])) .plates figcaption {
         position: absolute;
         top: 0;
@@ -1258,17 +1259,9 @@
         filter: grayscale(1) contrast(1.06);
       }
 
-      /* the album: color, one picture larger than the rest */
+      /* the album: color, and larger */
       :where(:root:not([data-theme="hacker"])) .plates.album {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-      }
-
-      :where(:root:not([data-theme="hacker"])) .plates.album li {
-        grid-column: span 2;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .plates.album li:nth-child(-n + 2) {
-        grid-column: span 3;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       :where(:root:not([data-theme="hacker"])) .plates.album img {
@@ -1410,23 +1403,11 @@
           font-size: 13vw;
         }
 
-        :where(:root:not([data-theme="hacker"])) .lead > h2:has(+ .art:not(.hack)) {
-          margin-left: 3vw;
+        :where(:root:not([data-theme="hacker"])) .pictured > h2 {
+          margin-left: calc(var(--spine) * 0.6);
         }
 
-        /* a wide picture is too short here to carry its caption on the side */
-        :where(:root:not([data-theme="hacker"])) .art {
-          margin-left: 0;
-        }
-
-        :where(:root:not([data-theme="hacker"])) .art figcaption {
-          position: static;
-          margin: 8px 0 0;
-          writing-mode: horizontal-tb;
-          transform: none;
-        }
-
-        :where(:root:not([data-theme="hacker"])) .lead > .art:not(.hack) + .prose {
+        :where(:root:not([data-theme="hacker"])) .pictured > .prose {
           margin-top: 24px;
           padding-top: 0;
         }
@@ -1439,10 +1420,6 @@
         :where(:root:not([data-theme="hacker"])) .plates.album,
         :where(:root:not([data-theme="hacker"])) .plates.booth {
           grid-template-columns: minmax(0, 1fr);
-        }
-
-        :where(:root:not([data-theme="hacker"])) .plates.album li:nth-child(n) {
-          grid-column: auto;
         }
       }
 
@@ -1469,8 +1446,8 @@
 
       /* =====================================================================
          HACKER MODE. Same page, different machine: phosphor on black, mono
-         everywhere, the tab bar is a shell prompt, and the ASCII pieces are
-         re-tuned by the theme script (data-hack attributes on each one).
+         everywhere, the tab bar is a shell prompt, and the ASCII pieces
+         come in; the default look shows photographs instead.
          ===================================================================== */
 
       /* The same machine as kyleholzinger.dev: the blog's green, its Berkeley
@@ -2108,7 +2085,8 @@
           >
             <span class="mark-glyph">&reg;</span
             ><span class="mark-anim" aria-hidden="true"
-              ><ascii-art piece="heart-3d" mono size="1.6" still></ascii-art></span
+              ><svg class="paper heart" viewBox="0 0 32 29"><path d="M16 28C5 19 1 14 1 8.5A7.6 7.6 0 0 1 16 6a7.6 7.6 0 0 1 15 2.5C31 14 27 19 16 28Z" /></svg
+              ><ascii-art class="hack" piece="heart-3d" mono size="1.6" still></ascii-art></span
             ></button
           ></span
         >
@@ -2126,21 +2104,22 @@
       <a class="doorway" href="#invitation">
         <div class="doorway-plate">
           <div class="doorway-mat">
-            <scroll-art
-              piece="kyle-elise-hello"
-              data-cols="120"
-              data-max="18"
-              data-paper='{}'
-              data-hack='{"look":"ascii","mono":"","contrast":"35"}'
-              aria-label="Kyle and Elise leaning close to the camera in sunglasses under a pressed-tin ceiling, as animated ASCII art"
-            ></scroll-art>
-          </div>
-          <noscript>
             <img
+              class="paper"
               src="/assets/wedding/hello-there.jpg"
               alt="Kyle and Elise leaning close to the camera in sunglasses under a pressed-tin ceiling"
             />
-          </noscript>
+            <scroll-art
+              class="hack"
+              piece="kyle-elise-hello"
+              look="ascii"
+              mono
+              contrast="35"
+              data-cols="120"
+              data-max="18"
+              aria-label="Kyle and Elise leaning close to the camera in sunglasses under a pressed-tin ceiling, as animated ASCII art"
+            ></scroll-art>
+          </div>
         </div>
         <div class="doorway-hail">
           <p class="macro"><span class="paper">Oh hello <em>there</em></span><span class="hack cursor">&gt; oh hello <em>there</em></span></p>
@@ -2239,17 +2218,20 @@
         role="tabpanel"
         aria-labelledby="tab-day"
       >
-      <section class="bay lead">
+      <section class="bay lead pictured">
         <h2><span class="paper">Where things stand</span><span class="hack">cat the-day.txt</span></h2>
-        <figure class="art">
+        <figure class="photo paper">
+          <img
+            src="/assets/wedding/waterfront.jpg"
+            alt="Kyle and Elise in sunglasses on a sunny waterfront"
+          />
+          <figcaption>A very blue day.</figcaption>
+        </figure>
+        <figure class="art hack">
           <ascii-art
-            piece="east-river-bridge-sunrise"
-            look="dots"
-            mono
-            data-cols="192"
+            piece="nyc-skyline-night"
+            data-cols="104"
             data-max="12"
-            data-paper='{"piece":"east-river-bridge-sunrise","look":"dots","mono":"","data-cols":"200","data-max":"12"}'
-            data-hack='{"piece":"nyc-skyline-night","data-cols":"104","data-max":"12"}'
             aria-label="Greenpoint, from the river, animated ASCII art"
           ></ascii-art>
           <figcaption class="telemetry">Greenpoint, from the river</figcaption>
@@ -2333,9 +2315,8 @@
           <figcaption class="telemetry"><span class="hack">elise and sierra, in agreement</span></figcaption>
         </figure>
         <p class="prose">
-          We are doing a picnic in the park on the Saturday. No structure, no
-          speeches, no obligation — come if you are still in town and feel like
-          sitting on some grass.
+          We are planning brunch at a bar on the Saturday. No structure, no
+          speeches, no obligation — come if you are still in town and hungry.
         </p>
 
         <dl class="facts">
@@ -2348,23 +2329,13 @@
           </div>
           <div>
             <dt class="telemetry">Time</dt>
-            <span class="value"><time datetime="14:00">2:00 PM</time></span>
-            <dd><span class="paper">Loosely. It is a picnic.</span><span class="hack">approx. it is a picnic</span></dd>
+            <span class="value"><time datetime="16:00">Around 4 PM</time></span>
+            <dd><span class="paper">Loosely. It is brunch.</span><span class="hack">approx. it is brunch</span></dd>
           </div>
           <div>
             <dt class="telemetry">Place</dt>
-            <span class="value">McCarren Park</span>
-            <dd>
-              <address>
-                776 Lorimer St<br />
-                Brooklyn, NY
-              </address>
-              <a
-                class="telemetry maplink"
-                href="https://maps.apple.com/?q=McCarren%20Park&amp;address=776%20Lorimer%20St,%20Brooklyn,%20NY"
-                ><span class="paper">Open in Maps</span><span class="hack">[ open --maps ]</span></a
-              >
-            </dd>
+            <span class="value">A bar</span>
+            <dd><span class="paper">We will post which one here once it is booked.</span><span class="hack">which=tbd. address goes here once booked</span></dd>
           </div>
         </dl>
       </section>
@@ -2378,16 +2349,7 @@
       >
       <section class="bay lead">
         <h2><span class="paper">Getting there</span><span class="hack">cat travel.txt</span></h2>
-        <figure class="art">
-          <ascii-art
-            class="paper"
-            piece="liberty-harbor-dawn"
-            look="dots"
-            mono
-            data-cols="200"
-            data-max="12"
-            aria-label="The harbour, on approach, animated ASCII art"
-          ></ascii-art>
+        <figure class="art hack">
           <scroll-art
             class="hack"
             piece="kyle-elise-waterfront"
@@ -2397,7 +2359,7 @@
             data-max="12"
             aria-label="Kyle and Elise in sunglasses on a sunny waterfront, as ASCII art"
           ></scroll-art>
-          <figcaption class="telemetry"><span class="paper">The harbour, on approach</span><span class="hack">a very blue day</span></figcaption>
+          <figcaption class="telemetry"><span class="hack">a very blue day</span></figcaption>
         </figure>
         <p class="prose">
           Greenpoint is the top of Brooklyn, across the river from midtown. It
@@ -2452,7 +2414,7 @@
         </figure>
         <p class="prose">
           Everything below is in Greenpoint or Williamsburg, walking distance to
-          both the dinner and the park.
+          the dinner.
         </p>
 
         <p class="notice">
@@ -2481,8 +2443,7 @@
             <dt class="telemetry">Option 02</dt>
             <span class="value">CODA Williamsburg</span>
             <dd>
-              Right on McCarren Park, which makes the Saturday picnic a very
-              short walk.
+              Right on McCarren Park, between Williamsburg and Greenpoint.
               <a
                 class="telemetry maplink"
                 href="https://maps.apple.com/?q=CODA%20Williamsburg%2C%20Brooklyn"
@@ -2622,7 +2583,8 @@
               </figcaption>
             </figure>
           </li>
-          <li>
+          <!-- in the default look this one opens "The day" instead -->
+          <li class="hack">
             <figure>
               <img
                 src="/assets/wedding/waterfront.jpg"
@@ -2696,8 +2658,8 @@
       <div class="signoff telemetry">
         <a href="/">kyleholzinger.dev</a>
         <span class="hack">exit 0</span>
-        <span><span class="paper">Rev 05</span><span class="hack">rev 05</span></span>
-        <span class="red"><span class="paper">Updated Nov 2026</span><span class="hack">updated nov 2026</span></span>
+        <span><span class="paper">Rev 06</span><span class="hack">rev 06</span></span>
+        <span class="red"><span class="paper">Updated Dec 2026</span><span class="hack">updated dec 2026</span></span>
       </div>
     </footer>
     <script>
@@ -2794,12 +2756,11 @@
 
     <script>
       // Theme switch. The <html data-theme> was set before paint (head); this
-      // owns changing it: the prompt's `paper`/`hacker` commands (undocumented),
-      // and re-tuning every
-      // piece from its data-paper / data-hack attribute sets.
+      // owns changing it: the disc in the strip and the prompt's `paper` and
+      // `hacker` commands (undocumented). The ASCII pieces only show in hacker
+      // mode, so they are measured again after a switch.
       (function () {
         const root = document.documentElement;
-        const ART_ATTRS = ["piece", "look", "mono", "contrast", "chars", "all", "still", "data-cols", "data-max"];
         const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
         // The blog's CRT clock (index.js): every second re-roll how long one
@@ -2833,19 +2794,6 @@
         stabilize.addEventListener("click", () => setStable(!root.classList.contains("is-stable")));
         window.__stabilize = setStable;
 
-        function tuneArt(theme) {
-          document.querySelectorAll("ascii-art[data-paper], ascii-art[data-hack], scroll-art[data-paper], scroll-art[data-hack]").forEach((el) => {
-            const paper = JSON.parse(el.dataset.paper || "{}");
-            const hack = JSON.parse(el.dataset.hack || "{}");
-            const want = theme === "hacker" ? hack : paper;
-            // only attributes either theme touches are reset, so static ones stay
-            const touched = new Set([...Object.keys(paper), ...Object.keys(hack)]);
-            for (const a of ART_ATTRS) if (touched.has(a) && !(a in want)) el.removeAttribute(a);
-            for (const [a, v] of Object.entries(want)) el.setAttribute(a, v);
-          });
-          window.__fitArt && window.__fitArt();
-        }
-
         function apply(theme) {
           const was = root.dataset.theme;
           root.dataset.theme = theme;
@@ -2854,7 +2802,7 @@
           if (theme === "hacker") url.searchParams.set("theme", "hacker"); else url.searchParams.delete("theme");
           history.replaceState(null, "", url);
           toggle.setAttribute("aria-pressed", String(theme === "hacker"));
-          tuneArt(theme);
+          window.__fitArt && window.__fitArt();
           if (theme === "hacker") { if (!root.classList.contains("is-stable")) startCrt(); } else stopCrt();
           if (theme === "hacker" && was !== "hacker") window.__boot && window.__boot();
         }
@@ -2866,8 +2814,6 @@
         const toggle = document.getElementById("theme-toggle");
         toggle.addEventListener("click", () => apply(root.dataset.theme === "hacker" ? "paper" : "hacker"));
         toggle.setAttribute("aria-pressed", String(root.dataset.theme === "hacker"));
-        // first pass: tune art to whatever the head script decided, boot if hacker
-        tuneArt(root.dataset.theme);
         if (root.dataset.theme === "hacker") startCrt();
         if (root.dataset.theme === "hacker" && !reduced.matches) {
           let booted = false;
@@ -3013,8 +2959,8 @@
 
     <script>
       // Easter egg: click the ® and it becomes a small beating heart, drawn
-      // in the same characters as everything else. The heart holds a still
-      // frame until it is shown, then plays.
+      // in characters in hacker mode. That one holds a still frame until it is
+      // shown, then plays.
       (function () {
         const mark = document.getElementById("mark");
         if (!mark) return;

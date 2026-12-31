@@ -17,8 +17,7 @@ What every guest sees first: white paper, black capitals, red script.
 _Avoid_: paper mode, light mode
 
 **Terminal look**:
-The green screen version behind the small disc, at `?theme=hacker`.
-_Avoid_: dark mode
+The dark version: green on black, with pictures drawn in characters. The small disc or `?theme=hacker` opens it.
 
 **Script**:
 The red handwriting. One phrase per view, always large.
@@ -27,7 +26,7 @@ The red handwriting. One phrase per view, always large.
 The tall black serif that carries everything a guest looks up.
 
 **Opening**:
-The first screen, with the portrait and "Oh hello there".
+The first screen, with the photo and "Oh hello there".
 _Avoid_: hero, cover
 
 **Detail**:
