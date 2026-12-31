@@ -53,7 +53,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Viaoda+Libre&family=WindSong:wght@500&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
 
@@ -68,16 +68,9 @@
       }
 
       /* =====================================================================
-         PAPER, the default: ink on white, hairline rules, a light Garamond
-         for display, EB Garamond to read, tracked capitals for labels, and
-         the ASCII pieces printed in one ink like stipple engravings.
-
-         Hacker mode, further down, is written as deltas on these un-prefixed
-         rules, so anything it doesn't override is part of its look too.
-         Those declarations keep their old values. Where paper wants
-         something else it says so in a rule scoped to
-         :where(:root:not([data-theme="hacker"])), which never matches in
-         hacker mode and adds no specificity.
+         SHARED RULES. Structure, and the values that the terminal look is
+         written against. The default look and the terminal look each follow
+         as a block of their own.
          ===================================================================== */
 
       :root {
@@ -138,10 +131,6 @@
         -webkit-font-smoothing: antialiased;
       }
 
-      :where(:root:not([data-theme="hacker"])) body {
-        font-variant-numeric: oldstyle-nums;
-      }
-
       /* hacker mode's flicker layer hangs off this; paper draws nothing */
       body::after {
         content: "";
@@ -149,10 +138,6 @@
         inset: 0;
         z-index: 10;
         pointer-events: none;
-      }
-
-      :where(:root:not([data-theme="hacker"])) body::after {
-        content: none;
       }
 
       ::selection {
@@ -167,22 +152,6 @@
       a:focus-visible {
         outline: 3px solid var(--red);
         outline-offset: 3px;
-      }
-
-      :where(:root:not([data-theme="hacker"])) a {
-        text-decoration-thickness: var(--hw);
-        text-underline-offset: 0.22em;
-      }
-
-      /* one quiet focus ring; the doorway fills the screen, so its ring
-         sits inside it */
-      :where(:root:not([data-theme="hacker"])) a:focus-visible {
-        outline: 1px solid var(--ink);
-        outline-offset: 5px;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .doorway:focus-visible {
-        outline-offset: -10px;
       }
 
       /* ---------- type ---------- */
@@ -222,11 +191,6 @@
         padding: 15px var(--gutter);
         border-bottom: var(--hw) solid var(--hair);
         color: var(--ink-2);
-      }
-
-      :where(:root:not([data-theme="hacker"])) .strip {
-        align-items: baseline;
-        padding-inline: var(--margin);
       }
 
       /* a small half-filled disc at the right end of the strip switches the
@@ -271,10 +235,6 @@
         padding-inline: var(--gutter);
       }
 
-      :where(:root:not([data-theme="hacker"])) .bay {
-        padding-inline: var(--margin);
-      }
-
       .tabbar {
         position: sticky;
         top: 0;
@@ -292,10 +252,6 @@
 
       .tabs::-webkit-scrollbar {
         display: none;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .tabs {
-        padding-inline: var(--margin);
       }
 
       /* labels in the strip's capitals; the selected one is inked and gets a
@@ -320,35 +276,15 @@
         transition: color 0.2s ease;
       }
 
-      :where(:root:not([data-theme="hacker"])) .tab {
-        position: relative;
-      }
-
       .tab-index {
         display: inline-block;
         color: var(--ink-3);
-      }
-
-      /* the index as an italic old-style numeral, set like a page number */
-      :where(:root:not([data-theme="hacker"])) .tab-index {
-        margin-right: 0.5em;
-        font-family: var(--display);
-        font-size: 1.4em;
-        font-style: italic;
-        font-weight: 400;
-        letter-spacing: 0;
-        line-height: 0;
-        font-variant-numeric: oldstyle-nums;
       }
 
       .tab-dot {
         display: inline-block;
         margin: 0 5px;
         opacity: 0.5;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .tab-dot {
-        display: none;
       }
 
       .tab:last-child {
@@ -364,10 +300,6 @@
         transform: translateY(1px);
       }
 
-      :where(:root:not([data-theme="hacker"])) .tab:active {
-        transform: none;
-      }
-
       .tab[aria-selected="true"] {
         background: none;
         color: var(--ink);
@@ -377,24 +309,9 @@
         color: var(--ink);
       }
 
-      :where(:root:not([data-theme="hacker"])) .tab[aria-selected="true"]::after {
-        content: "";
-        position: absolute;
-        left: 50%;
-        bottom: 10px;
-        width: 24px;
-        margin-left: -12px;
-        border-top: 1px solid var(--ink);
-      }
-
       .tab:focus-visible {
         outline: 3px solid var(--red);
         outline-offset: -3px;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .tab:focus-visible {
-        outline: 1px solid var(--ink);
-        outline-offset: -7px;
       }
 
       .panel[hidden] {
@@ -429,21 +346,8 @@
         outline-offset: 2px;
       }
 
-      :where(:root:not([data-theme="hacker"])) .mark:focus-visible {
-        outline: 1px solid var(--ink);
-        outline-offset: 3px;
-      }
-
       .mark-glyph {
         display: inline-block;
-      }
-
-      /* a small superior ®, as it would be set after a name */
-      :where(:root:not([data-theme="hacker"])) .mark-glyph {
-        font-size: 0.85em;
-        letter-spacing: 0;
-        vertical-align: 0.3em;
-        line-height: 0;
       }
 
       .mark-anim {
@@ -461,15 +365,6 @@
         position: relative;
         top: -2px;
         --ascii-ink: var(--red);
-      }
-
-      /* the heart is taller than the strip's line: drawn a little smaller,
-         and it doesn't push the strip open */
-      :where(:root:not([data-theme="hacker"])) .mark.is-live .mark-anim {
-        --ascii-ink: var(--ink);
-        top: 2px;
-        margin-block: -19px;
-        transform: scale(0.8);
       }
 
       /* ---------- doorway ---------- */
@@ -500,21 +395,6 @@
          wide margin and a hairline plate mark around it. The mat is the
          portrait's parent so the fit script sizes it to the mat, not the
          padded plate. */
-      /* an explicit track: an auto one would grow to the portrait, and the
-         fit script would read that back as room to grow (e.g. coming back
-         from hacker mode, where the portrait is wider) */
-      :where(:root:not([data-theme="hacker"])) .doorway-plate {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        place-items: center;
-        padding: clamp(32px, 5.5vw, 80px);
-      }
-
-      :where(:root:not([data-theme="hacker"])) .doorway-mat {
-        width: 100%;
-        max-width: 620px;
-      }
-
       .doorway-plate ascii-art,
       .doorway-plate scroll-art,
       .doorway-plate noscript img {
@@ -526,16 +406,6 @@
       .doorway-plate scroll-art {
         --ascii-ink: var(--ink);
         background: var(--paper);
-      }
-
-      /* The photo is drawn in bars whose height is the shade, and its four
-         tones carry the faces (one flat ink loses them). Greyscale keeps the
-         tones and drops the blue: an engraving in one ink. */
-      :where(:root:not([data-theme="hacker"])) .doorway-plate scroll-art {
-        background: none;
-        filter: grayscale(1) contrast(1.08);
-        outline: var(--hw) solid var(--hair);
-        outline-offset: clamp(10px, 1.5vw, 18px);
       }
 
       .doorway-plate noscript img {
@@ -554,12 +424,6 @@
           clamp(16px, 3vw, 40px);
       }
 
-      :where(:root:not([data-theme="hacker"])) .doorway-hail {
-        justify-content: center;
-        align-items: flex-start;
-        padding: 48px var(--gutter) 48px clamp(28px, 4.5vw, 64px);
-      }
-
       .doorway-hail .macro {
         font-size: clamp(3.4rem, 7.2vw, 6.75rem);
       }
@@ -569,36 +433,9 @@
         color: var(--ink);
       }
 
-      :where(:root:not([data-theme="hacker"])) .doorway-hail .macro em {
-        font-style: italic;
-      }
-
       .enter {
         margin-top: 28px;
         color: var(--ink-2);
-      }
-
-      /* "Enter", then a hairline that reaches further on hover */
-      :where(:root:not([data-theme="hacker"])) .enter {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        margin-top: 40px;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .enter::after {
-        content: "";
-        width: 48px;
-        border-top: var(--hw) solid currentColor;
-        transition: width 0.4s ease;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .doorway:hover .enter {
-        color: var(--ink);
-      }
-
-      :where(:root:not([data-theme="hacker"])) .doorway:hover .enter::after {
-        width: 96px;
       }
 
       /* ---------- masthead ---------- */
@@ -607,36 +444,13 @@
         padding: clamp(48px, 8vw, 96px) var(--gutter) clamp(40px, 6vw, 72px);
       }
 
-      /* the title page: the names stacked and centred, the ampersand on a
-         line of its own */
-      :where(:root:not([data-theme="hacker"])) .masthead {
-        padding: clamp(72px, 11vw, 152px) var(--margin) clamp(72px, 10vw, 136px);
-        text-align: center;
-      }
-
       .masthead h1 {
         font-size: clamp(4.2rem, 11.5vw, 9.5rem);
-      }
-
-      :where(:root:not([data-theme="hacker"])) .masthead h1 {
-        line-height: 0.92;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .masthead h1 > br {
-        display: none;
       }
 
       .masthead h1 .amp {
         color: var(--ink);
         margin-left: 0.1em;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .masthead h1 .amp {
-        display: block;
-        margin: 0.06em 0 0.02em;
-        font-size: 0.62em;
-        font-style: italic;
-        line-height: 1;
       }
 
       .masthead .lede {
@@ -645,23 +459,10 @@
         margin: clamp(24px, 4vw, 40px) 0 0;
       }
 
-      :where(:root:not([data-theme="hacker"])) .masthead .lede {
-        max-width: 25em;
-        margin: clamp(36px, 5vw, 56px) auto 0;
-        font-family: var(--display);
-        font-size: clamp(1.3rem, 2.1vw, 1.65rem);
-        line-height: 1.45;
-        color: var(--ink-2);
-      }
-
       /* ---------- sections ---------- */
 
       section {
         padding-block: clamp(48px, 7vw, 88px) clamp(56px, 8vw, 104px);
-      }
-
-      :where(:root:not([data-theme="hacker"])) section {
-        padding-block: clamp(64px, 8vw, 112px) clamp(72px, 9vw, 128px);
       }
 
       section > h2 {
@@ -694,18 +495,6 @@
         padding: 16px 0 0;
         display: flex;
         flex-direction: column;
-      }
-
-      /* no boxes: each detail hangs from its own hairline, so rows can wrap
-         at any width without leaving an empty cell behind */
-      :where(:root:not([data-theme="hacker"])) .facts {
-        margin-top: clamp(48px, 6vw, 72px);
-        border: 0;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .facts > div {
-        background: none;
-        border-top: var(--hw) solid var(--hair);
       }
 
       .facts dt {
@@ -741,32 +530,11 @@
         color: var(--red);
       }
 
-      :where(:root:not([data-theme="hacker"])) .notice {
-        margin-top: clamp(32px, 4vw, 44px);
-        padding: 18px 24px 19px;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .notice .telemetry {
-        color: var(--ink-3);
-      }
-
       .maplink {
         display: inline-block;
         margin-top: 10px;
         color: var(--ink);
         text-underline-offset: 3px;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .maplink {
-        display: block;
-        width: fit-content;
-        margin-top: 14px;
-        text-decoration-color: var(--ink-3);
-        text-underline-offset: 0.6em;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .maplink:hover {
-        text-decoration-color: var(--ink);
       }
 
       /* pin descriptions to the cell floor so they share a baseline even when
@@ -776,14 +544,6 @@
         margin-top: auto;
         padding-top: 0;
         font-size: 1rem;
-      }
-
-      /* without boxes there is no floor to pin to: descriptions follow
-         their values */
-      :where(:root:not([data-theme="hacker"])) .facts dd {
-        margin-top: 0;
-        color: var(--ink-2);
-        line-height: 1.5;
       }
 
       /* ---------- roster ---------- */
@@ -802,18 +562,6 @@
         padding: 16px 0 0;
       }
 
-      /* the same hanging hairline as the details, label first */
-      :where(:root:not([data-theme="hacker"])) .roster {
-        border: 0;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .roster > div {
-        display: flex;
-        flex-direction: column;
-        background: none;
-        border-top: var(--hw) solid var(--hair);
-      }
-
       .roster dt {
         font-family: var(--display);
         font-weight: 400;
@@ -822,29 +570,15 @@
         line-height: 1.1;
       }
 
-      :where(:root:not([data-theme="hacker"])) .roster dt {
-        font-style: italic;
-      }
-
       .roster .tag {
         display: block;
         color: var(--ink-3);
         margin-top: 10px;
       }
 
-      :where(:root:not([data-theme="hacker"])) .roster .tag {
-        order: -1;
-        margin: 0 0 14px;
-      }
-
       .roster dd {
         margin: 8px 0 0;
         font-size: 1rem;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .roster dd {
-        color: var(--ink-2);
-        line-height: 1.5;
       }
 
       /* ---------- plates ---------- */
@@ -868,20 +602,6 @@
         display: flex;
       }
 
-      /* photographs mounted on the page: air between them, a hairline frame
-         with a sliver of paper inside it, a caption underneath */
-      :where(:root:not([data-theme="hacker"])) .plates {
-        margin-top: clamp(48px, 6vw, 72px);
-        gap: clamp(44px, 5vw, 64px) clamp(24px, 3vw, 44px);
-        background: none;
-        border: 0;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .plates li {
-        background: none;
-        outline: 0;
-      }
-
       .plates figure {
         margin: 0;
         display: flex;
@@ -897,12 +617,6 @@
         filter: saturate(0.8);
       }
 
-      :where(:root:not([data-theme="hacker"])) .plates img {
-        padding: 6px;
-        border: var(--hw) solid var(--hair);
-        background: var(--paper);
-      }
-
       /* Slot for the scanned cyanotype once it exists. Drop the scan at
          /assets/wedding/cyanotype.jpg and uncomment the <figure> in the
          "The day" panel — no other change needed. */
@@ -910,10 +624,6 @@
         margin: 0 0 40px;
         border: var(--hw) solid var(--hair);
         background: var(--cyan-wash);
-      }
-
-      :where(:root:not([data-theme="hacker"])) .exposure {
-        background: none;
       }
 
       .exposure img {
@@ -946,42 +656,10 @@
         background: var(--paper);
       }
 
-      /* A stipple print in one ink, mounted: the plate gets a hairline frame
-         on the column edge with an even margin of paper inside it, and the
-         caption hangs below. The scenes' paper data-cols is 200 for 192
-         columns, so the fit leaves 4% of the width for that margin; padding
-         in % is a share of the figure's width on all four sides. */
-      :where(:root:not([data-theme="hacker"])) .art {
-        max-width: 920px;
-        margin: 0 0 clamp(48px, 6vw, 72px);
-        border: 0;
-        background: none;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .art ascii-art {
-        width: fit-content;
-        max-width: 100%;
-        margin: 0;
-        padding: 1.6%;
-        background: none;
-        border: var(--hw) solid var(--hair);
-      }
-
       .art figcaption {
         padding: 12px 16px;
         border-top: var(--hw) solid var(--hair);
         color: var(--ink-3);
-      }
-
-      :where(:root:not([data-theme="hacker"])) .art figcaption {
-        padding: 16px 0 0;
-        border-top: 0;
-        color: var(--ink-2);
-        font-size: 1rem;
-        font-style: italic;
-        font-weight: 400;
-        letter-spacing: 0;
-        text-transform: none;
       }
 
       /* the names, letter by letter, under the masthead (hacker mode only) */
@@ -1003,14 +681,6 @@
         border-top: var(--hw) solid var(--hair);
         border-bottom: var(--hw) solid var(--hair);
         overflow: hidden;
-      }
-
-      /* between two sections of a panel: one quiet hairline across the column */
-      :where(:root:not([data-theme="hacker"])) .art-rule {
-        margin-inline: var(--margin);
-        padding: 0;
-        border-top-color: var(--hair-2);
-        border-bottom: 0;
       }
 
       .art-rule ascii-art,
@@ -1042,21 +712,9 @@
         font-size: 0.95rem;
       }
 
-      :where(:root:not([data-theme="hacker"])) .plates figcaption {
-        padding: 22px 0 0;
-        color: var(--ink-2);
-        font-style: italic;
-        line-height: 1.45;
-      }
-
       .plates figcaption .idx {
         color: var(--ink-3);
         margin-right: 8px;
-      }
-
-      :where(:root:not([data-theme="hacker"])) .plates figcaption .idx {
-        margin-right: 12px;
-        font-style: normal;
       }
 
       /* ---------- band + footer ---------- */
@@ -1069,19 +727,8 @@
         overflow: hidden;
       }
 
-      /* closes the panels off from the footer: a single hairline */
-      :where(:root:not([data-theme="hacker"])) .band {
-        margin-inline: var(--margin);
-        padding: 0;
-        border-width: var(--hw) 0 0;
-      }
-
       footer {
         padding: clamp(48px, 7vw, 80px) var(--gutter) clamp(64px, 9vw, 104px);
-      }
-
-      :where(:root:not([data-theme="hacker"])) footer {
-        padding: clamp(64px, 8vw, 104px) var(--margin) clamp(64px, 8vw, 96px);
       }
 
       footer h2 {
@@ -1111,17 +758,6 @@
         color: var(--ink-3);
       }
 
-      :where(:root:not([data-theme="hacker"])) .signoff {
-        margin-top: clamp(56px, 7vw, 88px);
-        padding-top: 20px;
-        border-top: var(--hw) solid var(--hair-2);
-      }
-
-      :where(:root:not([data-theme="hacker"])) .signoff a {
-        color: var(--ink-2);
-        text-underline-offset: 0.6em;
-      }
-
       @media (max-width: 560px) {
         .plates {
           grid-template-columns: minmax(0, 1fr);
@@ -1142,14 +778,6 @@
           font-size: 0.72rem;
           letter-spacing: 0.12em;
           text-align: left;
-        }
-
-        :where(:root:not([data-theme="hacker"])) .tab {
-          text-align: center;
-        }
-
-        :where(:root:not([data-theme="hacker"])) .tab[aria-selected="true"]::after {
-          bottom: 8px;
         }
 
         .tab:nth-child(odd) {
@@ -1181,23 +809,660 @@
           padding: 32px var(--gutter) 44px;
         }
 
-        /* the plate mark lands on the text column's gutter */
-        :where(:root:not([data-theme="hacker"])) .doorway-plate {
-          min-height: 0;
-          padding: 40px calc(var(--gutter) + 9px);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+      }
+
+      /* =====================================================================
+         THE DEFAULT LOOK. The design language is written down in
+         /wedding/DESIGN.md; the comments here only say how a rule serves it.
+
+         Everything in this block is scoped to
+         :where(:root:not([data-theme="hacker"])), which never matches in the
+         terminal look and adds no specificity. It comes after the shared
+         rules, so it wins over them by order.
+         ===================================================================== */
+
+      :root:not([data-theme="hacker"]) {
+        --paper: #fff;
+        --ink: #000;
+        --red: #bf1e2d;
+
+        --script: "WindSong", "Snell Roundhand", cursive;
+        --caps: "Viaoda Libre", "Bodoni 72", Didot, "Times New Roman", serif;
+
+        /* the page: 5% outside, a photo and its text side by side at 59 to
+           38, 3% between them */
+        --gutter: max(22px, 5vw);
+        --margin: max(var(--gutter), (100% - 1320px) / 2);
+        --gap: clamp(20px, 3vw, 44px);
+        --split: minmax(0, 59fr) minmax(0, 38fr);
+        /* room for a line of vertical capitals beside a photo */
+        --spine: clamp(26px, 2.8vw, 38px);
+        --section: clamp(72px, 10vw, 150px);
+      }
+
+      :where(:root:not([data-theme="hacker"])) body {
+        font-size: clamp(18px, 16px + 0.3vw, 20px);
+        line-height: 1.5;
+      }
+
+      :where(:root:not([data-theme="hacker"])) body::after {
+        content: none;
+      }
+
+      /* ---- the two voices */
+
+      /* the script: red, large, once per view. The stroke thickens a light
+         font to the weight of a marker, and scales with it. */
+      :where(:root:not([data-theme="hacker"])) .doorway-hail .macro,
+      :where(:root:not([data-theme="hacker"])) .script,
+      :where(:root:not([data-theme="hacker"])) .lead > h2 {
+        font-family: var(--script);
+        font-weight: 500;
+        font-style: normal;
+        line-height: 1;
+        letter-spacing: -0.035em;
+        word-spacing: 0.12em;
+        text-transform: none;
+        color: var(--red);
+        -webkit-text-stroke: 0.028em var(--red);
+        paint-order: stroke fill;
+        margin: 0;
+      }
+
+      /* the capitals: everything a guest looks up */
+      :where(:root:not([data-theme="hacker"])) .telemetry,
+      :where(:root:not([data-theme="hacker"])) .tab,
+      :where(:root:not([data-theme="hacker"])) .masthead h1,
+      :where(:root:not([data-theme="hacker"])) section > h2,
+      :where(:root:not([data-theme="hacker"])) footer h2,
+      :where(:root:not([data-theme="hacker"])) .facts .value,
+      :where(:root:not([data-theme="hacker"])) .roster dt {
+        font-family: var(--caps);
+        font-weight: 400;
+        font-style: normal;
+        letter-spacing: 0;
+        line-height: 1.12;
+        text-transform: uppercase;
+        color: var(--ink);
+        font-variant-numeric: lining-nums;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .telemetry {
+        font-size: 1rem;
+      }
+
+      /* the star inside an O, for the names of places */
+      .o {
+        position: relative;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .o::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 0.2em;
+        height: 0.2em;
+        transform: translate(-50%, -42%);
+        background: currentColor;
+        clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+      }
+
+      .vh {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      :where(:root:not([data-theme="hacker"])) a {
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.25em;
+      }
+
+      :where(:root:not([data-theme="hacker"])) a:focus-visible,
+      :where(:root:not([data-theme="hacker"])) button:focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 4px;
+      }
+
+      /* ---- top line */
+
+      :where(:root:not([data-theme="hacker"])) .strip {
+        border: 0;
+        gap: 2px 32px;
+        padding: 22px var(--margin) 0;
+        color: var(--ink);
+        /* the script's line box reaches up here; the buttons stay on top */
+        position: relative;
+        z-index: 2;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .mark-glyph {
+        font-size: 0.7em;
+        vertical-align: 0.35em;
+        line-height: 0;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .mark.is-live .mark-anim {
+        --ascii-ink: var(--red);
+        top: 2px;
+        margin-block: -19px;
+        transform: scale(0.8);
+      }
+
+      /* ---- opening: a portrait, the script across its top edge, and a word
+              at its bottom corner */
+
+      :where(:root:not([data-theme="hacker"])) .doorway {
+        position: relative;
+        flex: none;
+        grid-template-columns: var(--portrait) minmax(0, 1fr);
+        gap: var(--gap);
+        align-items: end;
+        border: 0;
+        padding: calc(var(--hail) * 0.62) var(--margin) 0;
+        --hail: clamp(3.1rem, 10.3vw, 10.2rem);
+        /* 59% of the page, or less when the screen is too short for that */
+        --portrait: clamp(380px, min(53vw, (100svh - var(--hail) - 90px) * 1.2), 780px);
+      }
+
+      :where(:root:not([data-theme="hacker"])) .doorway-plate {
+        border: 0;
+        overflow: visible;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .entry {
+        min-height: 0;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .doorway-plate scroll-art {
+        background: none;
+        filter: grayscale(1) contrast(1.15);
+      }
+
+      :where(:root:not([data-theme="hacker"])) .doorway-plate noscript img {
+        position: static;
+        height: auto;
+        aspect-ratio: 6 / 5;
+        filter: grayscale(1);
+      }
+
+      :where(:root:not([data-theme="hacker"])) .doorway-hail {
+        padding: 0;
+        justify-content: flex-end;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .doorway-hail .macro {
+        position: absolute;
+        top: calc(var(--hail) * 0.12);
+        right: calc(var(--margin) + 0.06em);
+        font-size: var(--hail);
+        white-space: nowrap;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .doorway-hail .macro em {
+        font-style: normal;
+        color: inherit;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .enter {
+        margin: 0;
+        font-size: clamp(1.7rem, 2.9vw, 2.6rem);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 0.2em;
+        transition: text-decoration-color 0.2s ease;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .doorway:hover .enter {
+        text-decoration-color: currentColor;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .doorway:focus-visible {
+        outline-offset: -8px;
+      }
+
+      /* ---- names */
+
+      :where(:root:not([data-theme="hacker"])) .masthead {
+        padding: var(--section) var(--margin) calc(var(--section) * 0.8);
+      }
+
+      :where(:root:not([data-theme="hacker"])) .masthead h1 {
+        font-size: clamp(4.1rem, 14.2vw, 14rem);
+        letter-spacing: -0.02em;
+        line-height: 0.86;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .masthead h1 > br {
+        display: none;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .masthead h1 .amp {
+        margin: 0 0.16em;
+        font-size: 0.6em;
+        vertical-align: 0.14em;
+        color: inherit;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .amp-hack {
+        display: none;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .masthead .script {
+        width: fit-content;
+        margin: -0.16em 0.06em 0 auto;
+        font-size: clamp(2.7rem, 8.2vw, 8rem);
+        white-space: nowrap;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .masthead .lede {
+        max-width: 24em;
+        margin: clamp(20px, 3vw, 40px) 0 0 auto;
+        font-size: 1.15em;
+        text-align: right;
+      }
+
+      /* ---- tabs: plain capitals; the open one carries the star */
+
+      :where(:root:not([data-theme="hacker"])) .tabbar {
+        border: 0;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .tabs {
+        padding: 6px var(--margin);
+        gap: 0 clamp(20px, 4vw, 56px);
+      }
+
+      :where(:root:not([data-theme="hacker"])) .tab {
+        flex: 0 0 auto;
+        padding: 14px 0;
+        border: 0;
+        font-size: clamp(1.3rem, 2vw, 1.75rem);
+      }
+
+      :where(:root:not([data-theme="hacker"])) .tab-dot {
+        display: none;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .tab-index {
+        position: relative;
+        display: inline-block;
+        width: 0;
+        height: 0.62em;
+        margin: 0;
+        overflow: hidden;
+        text-indent: 100vw;
+        background: var(--red);
+        clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+        transition: width 0.2s ease, margin 0.2s ease;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .tab[aria-selected="true"] .tab-index {
+        width: 0.62em;
+        margin-right: 0.32em;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .tab:hover:not([aria-selected="true"]) {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.25em;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .tab:active {
+        transform: none;
+      }
+
+      /* ---- sections */
+
+      :where(:root:not([data-theme="hacker"])) .bay {
+        padding-inline: var(--margin);
+      }
+
+      :where(:root:not([data-theme="hacker"])) section {
+        padding-block: clamp(48px, 6vw, 90px) var(--section);
+      }
+
+      :where(:root:not([data-theme="hacker"])) section > h2,
+      :where(:root:not([data-theme="hacker"])) footer h2 {
+        font-size: clamp(2.7rem, 6vw, 5.4rem);
+        letter-spacing: -0.01em;
+        margin: 0 0 clamp(18px, 2.4vw, 32px);
+      }
+
+      /* the first section of a tab opens with the script. With a picture, the
+         words cross its top edge by about a quarter of their height, and the
+         text stands on the picture's bottom line. */
+      :where(:root:not([data-theme="hacker"])) .lead {
+        display: grid;
+        grid-template-columns: var(--split);
+        column-gap: var(--gap);
+        align-items: end;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .lead > * {
+        grid-column: 1 / -1;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .lead > h2 {
+        position: relative;
+        z-index: 1;
+        width: fit-content;
+        font-size: clamp(3rem, 7.8vw, 7.7rem);
+        margin: 0 0 0.42em;
+        padding-top: 0.1em;
+        letter-spacing: -0.035em;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .lead > h2:has(+ .art:not(.hack)) {
+        margin: 0 0 -0.34em clamp(24px, 9vw, 150px);
+      }
+
+      :where(:root:not([data-theme="hacker"])) .lead > .art {
+        grid-column: 1;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .lead > .art:not(.hack) + .prose {
+        grid-column: 2;
+        /* long copy starts below the script instead of running into it */
+        padding-top: 5.4vw;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .prose {
+        max-width: 31em;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .prose p:first-child {
+        margin-top: 0;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .prose p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* ---- pictures: square edges, no frame, the caption set vertically
+              along the left side */
+
+      :where(:root:not([data-theme="hacker"])) .art {
+        position: relative;
+        margin: 0 0 0 var(--spine);
+        border: 0;
+        background: none;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .art ascii-art {
+        margin: 0;
+        background: none;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .art figcaption,
+      :where(:root:not([data-theme="hacker"])) .plates figcaption {
+        position: absolute;
+        top: 0;
+        right: 100%;
+        padding: 0;
+        border: 0;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        margin-right: 0.42em;
+        font-family: var(--caps);
+        font-size: clamp(0.95rem, 1.35vw, 1.2rem);
+        font-style: normal;
+        line-height: 1.1;
+        text-align: right;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: var(--ink);
+      }
+
+      :where(:root:not([data-theme="hacker"])) .plates {
+        gap: clamp(14px, 1.9vw, 28px) clamp(6px, 1vw, 16px);
+        margin: clamp(44px, 6vw, 88px) 0 0;
+        border: 0;
+        background: none;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .plates li {
+        display: block;
+        outline: 0;
+        background: none;
+        padding-left: var(--spine);
+      }
+
+      :where(:root:not([data-theme="hacker"])) .plates figure {
+        position: relative;
+        display: block;
+        height: 100%;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .plates img {
+        width: 100%;
+        height: 100%;
+        aspect-ratio: 21 / 20;
+        filter: none;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .plates figcaption .idx {
+        display: none;
+      }
+
+      /* the photo booth: black and white, close together, all one size */
+      :where(:root:not([data-theme="hacker"])) .plates.booth img {
+        filter: grayscale(1) contrast(1.06);
+      }
+
+      /* the album: color, one picture larger than the rest */
+      :where(:root:not([data-theme="hacker"])) .plates.album {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+
+      :where(:root:not([data-theme="hacker"])) .plates.album li {
+        grid-column: span 2;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .plates.album li:nth-child(-n + 2) {
+        grid-column: span 3;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .plates.album img {
+        aspect-ratio: 4 / 5;
+      }
+
+      /* ---- details: a small label, a tall value, a line to read. Space
+              holds them apart, so nothing needs a rule or a box. */
+
+      :where(:root:not([data-theme="hacker"])) .facts,
+      :where(:root:not([data-theme="hacker"])) .roster {
+        gap: clamp(36px, 4vw, 60px) var(--gap);
+        margin: clamp(48px, 6vw, 88px) 0 0;
+        border: 0;
+        background: none;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .facts > div,
+      :where(:root:not([data-theme="hacker"])) .roster > div {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        background: none;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .facts .value,
+      :where(:root:not([data-theme="hacker"])) .roster dt {
+        margin: 6px 0 10px;
+        font-size: clamp(1.9rem, 2.7vw, 2.5rem);
+        line-height: 1;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .facts dt,
+      :where(:root:not([data-theme="hacker"])) .roster .tag {
+        color: var(--ink);
+      }
+
+      :where(:root:not([data-theme="hacker"])) .roster .tag {
+        order: -1;
+        margin: 0;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .facts dd,
+      :where(:root:not([data-theme="hacker"])) .roster dd {
+        margin: 0;
+        font-size: 1em;
+        line-height: 1.45;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .maplink {
+        display: block;
+        width: fit-content;
+        margin-top: 10px;
+        text-underline-offset: 0.3em;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .maplink:hover {
+        color: var(--red);
+      }
+
+      :where(:root:not([data-theme="hacker"])) .notice {
+        display: block;
+        max-width: 31em;
+        margin: 1em 0 0;
+        padding: 0;
+        background: none;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .notice .telemetry {
+        margin-right: 0.5em;
+        color: var(--ink);
+      }
+
+      :where(:root:not([data-theme="hacker"])) .exposure {
+        margin: 0 0 0 var(--spine);
+        border: 0;
+        background: none;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .art-rule,
+      :where(:root:not([data-theme="hacker"])) .band {
+        display: none;
+      }
+
+      /* ---- close */
+
+      :where(:root:not([data-theme="hacker"])) footer {
+        padding: 0 var(--margin) clamp(48px, 6vw, 88px);
+      }
+
+      :where(:root:not([data-theme="hacker"])) .signoff {
+        justify-content: space-between;
+        margin-top: var(--section);
+        color: var(--ink);
+      }
+
+      @media (max-width: 720px) {
+        :where(:root:not([data-theme="hacker"])) .doorway {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 18px;
+          --hail: 13vw;
+          padding-top: calc(var(--hail) * 1.02);
         }
 
-        :where(:root:not([data-theme="hacker"])) .doorway-plate scroll-art {
-          outline-offset: 9px;
+        :where(:root:not([data-theme="hacker"])) .doorway-hail .macro {
+          top: calc(var(--hail) * 0.42);
+        }
+
+        :where(:root:not([data-theme="hacker"])) .doorway-plate {
+          min-height: 0;
         }
 
         :where(:root:not([data-theme="hacker"])) .doorway-hail {
-          padding: 40px var(--gutter) 52px;
+          align-items: flex-end;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .masthead h1 {
+          font-size: 25vw;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .masthead h1 > br {
+          display: revert;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .masthead h1 .amp {
+          margin-right: 0;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .masthead .script {
+          margin-top: 0.1em;
+          font-size: 11.2vw;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .lead {
+          display: block;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .lead > h2 {
+          font-size: 13vw;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .lead > h2:has(+ .art:not(.hack)) {
+          margin-left: 3vw;
+        }
+
+        /* a wide picture is too short here to carry its caption on the side */
+        :where(:root:not([data-theme="hacker"])) .art {
+          margin-left: 0;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .art figcaption {
+          position: static;
+          margin: 8px 0 0;
+          writing-mode: horizontal-tb;
+          transform: none;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .lead > .art:not(.hack) + .prose {
+          margin-top: 24px;
+          padding-top: 0;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .facts,
+        :where(:root:not([data-theme="hacker"])) .roster {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        :where(:root:not([data-theme="hacker"])) .plates.album,
+        :where(:root:not([data-theme="hacker"])) .plates.booth {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        :where(:root:not([data-theme="hacker"])) .plates.album li:nth-child(n) {
+          grid-column: auto;
+        }
+      }
+
+      @media (max-width: 560px) {
+        :where(:root:not([data-theme="hacker"])) .tabs {
+          gap: 0;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .tab:nth-child(n) {
+          flex: 1 0 50%;
+          max-width: 50%;
+          padding: 9px 0;
+          border: 0;
+          text-align: left;
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        :where(:root:not([data-theme="hacker"])) .enter::after {
+        :where(:root:not([data-theme="hacker"])) .enter,
+        :where(:root:not([data-theme="hacker"])) .tab-index {
           transition: none;
         }
       }
@@ -1886,7 +2151,8 @@
 
     <main id="invitation">
       <header class="masthead">
-        <h1 class="macro"><span class="hack">$ whoami<br /></span>Kyle<span class="amp">&amp;</span><br />Elise</h1>
+        <h1 class="macro"><span class="hack">$ whoami<br /></span>Kyle<span class="amp"><span class="paper">+</span><span class="amp-hack">&amp;</span></span><br />Elise</h1>
+        <p class="script paper">are getting married</p>
         <div class="lettering hack">
           <scroll-art
             class="hack"
@@ -1899,7 +2165,7 @@
           ></scroll-art>
         </div>
         <p class="lede">
-          <span class="paper">are getting married. You almost certainly know this already — word
+          <span class="paper">You almost certainly know this already — word
           of mouth has been running well ahead of the invitations.</span><span class="hack"># status: engaged. you almost certainly knew this already; word of
           mouth has been running well ahead of the invitations.</span>
         </p>
@@ -1973,7 +2239,7 @@
         role="tabpanel"
         aria-labelledby="tab-day"
       >
-      <section class="bay">
+      <section class="bay lead">
         <h2><span class="paper">Where things stand</span><span class="hack">cat the-day.txt</span></h2>
         <figure class="art">
           <ascii-art
@@ -2019,7 +2285,7 @@
           </div>
           <div>
             <dt class="telemetry">Place</dt>
-            <span class="value">Rule of Thirds</span>
+            <span class="value"><span class="paper"><span class="vh">Rule of Thirds</span><span aria-hidden="true">Rule <span class="o">o</span>f Thirds</span></span><span class="hack">Rule of Thirds</span></span>
             <dd>
               <address>
                 171 Banker St<br />
@@ -2052,7 +2318,7 @@
         role="tabpanel"
         aria-labelledby="tab-next"
       >
-      <section class="bay">
+      <section class="bay lead">
         <h2><span class="paper">The next day</span><span class="hack">cat next-day.txt</span></h2>
         <figure class="art hack">
           <scroll-art
@@ -2110,7 +2376,7 @@
         role="tabpanel"
         aria-labelledby="tab-travel"
       >
-      <section class="bay">
+      <section class="bay lead">
         <h2><span class="paper">Getting there</span><span class="hack">cat travel.txt</span></h2>
         <figure class="art">
           <ascii-art
@@ -2247,7 +2513,7 @@
         role="tabpanel"
         aria-labelledby="tab-us"
       >
-      <section class="bay">
+      <section class="bay lead">
         <h2><span class="paper">The household</span><span class="hack">cat household.txt</span></h2>
 
         <dl class="roster">
@@ -2291,7 +2557,7 @@
           </div>
         </dl>
 
-        <ul class="plates">
+        <ul class="plates booth">
           <li>
             <figure>
               <img
@@ -2343,7 +2609,7 @@
           finished reading one.
         </p>
 
-        <ul class="plates">
+        <ul class="plates album">
           <li>
             <figure>
               <img
@@ -2415,7 +2681,7 @@
     </div>
 
     <footer>
-      <h2><span class="paper">Questions</span><span class="hack">man questions</span></h2>
+      <h2><span class="paper"><span class="vh">Questions</span><span aria-hidden="true">Questi<span class="o">o</span>ns</span></span><span class="hack">man questions</span></h2>
       <p class="prose">
         <span class="paper">Text us. If you don’t have our numbers, that is itself an answer, but
         find Kyle on the internet and we will sort it out.</span><span class="hack">text us. no number on file is itself an answer, but kyle is
