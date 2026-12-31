@@ -29,11 +29,11 @@ There are no greys. Less important text is smaller, not paler. The red is read f
 
 | Voice | Font on the page | In the artwork | Use |
 |---|---|---|---|
-| Script | WindSong, medium | a marker script, not named in the files | one phrase per view |
-| Capitals | Viaoda Libre | a tall, high-contrast serif, not named in the files | names, headings, labels, details, captions, tabs |
+| Script | WindSong, medium | Signature December | one phrase per view |
+| Capitals | Viaoda Libre | Camiro | names, headings, labels, details, captions, tabs |
 | Reading | EB Garamond | none, the pieces have no sentences | sentences |
 
-All three come from Google Fonts with open licenses. The script and the capitals are the closest matches found among about 100 candidates. They are not the original fonts. If the originals turn up with a web license, change `--script` and `--caps`.
+All three come from Google Fonts with open licenses. The script and the capitals are stand-ins, the closest matches found among about 100 candidates. The pieces themselves use Signature December and Camiro, which are free for personal use only and may not be shared as files, so they must not be added to this public repo. Camiro has the star drawn into its capital O. To switch, change `--script` and `--caps`.
 
 - **Script:** a stroke of 0.028em thickens the font to marker weight. Letters sit slightly tight (-0.035em) and words slightly wide (+0.12em).
 - **Capitals:** always upper case, no letterspacing, lines close together (0.86 to 1.12).
