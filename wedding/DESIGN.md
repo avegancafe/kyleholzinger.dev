@@ -21,7 +21,7 @@ Four ideas carry it:
 |---|---|---|
 | Paper | `#FFFFFF` | the ground, everywhere |
 | Ink | `#000000` | all capitals and all reading text |
-| Marker | `#BF1E2D` | the script. Otherwise only the star on the open tab, the easter egg, hover and focus |
+| Marker | `#BF1E2D` | the script. Otherwise only the star on the open tab (on a phone, the tab itself), the easter egg, hover and focus |
 
 There are no greys. Less important text is smaller, not paler. The red is read from the artwork.
 
@@ -69,6 +69,7 @@ Measured on the artwork as a share of its width, then used as the page's own pro
 
 ## Pictures
 
+- **They load in three steps:** a 16px blur in the page, a 120px copy, then the picture at 480, 800 or full width as AVIF, with JPEG behind it. A new photo needs all of these, and no location data in the files.
 - **Photographs only.** The drawings made of characters belong to the terminal look. They never appear here.
 - **Black and white** for the photo booth feel: the opening, and the pets as a set of same-size, nearly square frames set close together.
 - **Color** for the picture that opens The day, and for the album. Don't mix color and black and white inside a set.

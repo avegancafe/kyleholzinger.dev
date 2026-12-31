@@ -118,7 +118,7 @@
 
       html {
         scroll-behavior: smooth;
-        scroll-padding-top: 56px;
+        scroll-padding-top: var(--bar, 56px);
       }
 
       body {
@@ -572,6 +572,22 @@
         font-size: 1rem;
       }
 
+      /* ---------- pictures load in three steps ----------
+
+         A 16px-wide copy sits in the page itself and shows at once as a blur,
+         a 120px copy of about 2 KB replaces it, and the full picture paints
+         over both. All CSS, so it works with scripts off. The copies are
+         cropped the way the picture is: keep --focus equal to its
+         object-position. */
+      .picture {
+        display: contents;
+      }
+
+      .picture img {
+        background: var(--small) var(--focus, 50% 50%) / cover no-repeat,
+          var(--blur) var(--focus, 50% 50%) / cover no-repeat;
+      }
+
       /* ---------- plates ---------- */
 
       .plates {
@@ -691,10 +707,12 @@
 
       .pos-mid {
         object-position: center 58%;
+        --focus: center 58%;
       }
 
       .pos-low {
         object-position: center bottom;
+        --focus: center bottom;
       }
 
       .plates figcaption {
@@ -754,35 +772,6 @@
           grid-template-columns: minmax(0, 1fr);
         }
 
-        /* Four labels won't fit on one phone-width row without shrinking the
-           type past readable. Wrap to 2x2 instead: every tab stays fully
-           visible and the type goes back up. */
-        .tabs {
-          flex-wrap: wrap;
-          overflow-x: visible;
-        }
-
-        .tab {
-          flex: 1 0 50%;
-          max-width: 50%;
-          padding: 16px 8px 17px;
-          font-size: 0.72rem;
-          letter-spacing: 0.12em;
-          text-align: left;
-        }
-
-        .tab:nth-child(odd) {
-          border-right: var(--hw) solid var(--hair-2);
-        }
-
-        .tab:nth-child(even) {
-          border-right: 0;
-        }
-
-        .tab:nth-child(1),
-        .tab:nth-child(2) {
-          border-bottom: var(--hw) solid var(--hair-2);
-        }
       }
 
       @media (max-width: 720px) {
@@ -989,6 +978,7 @@
         aspect-ratio: 6 / 5;
         object-fit: cover;
         object-position: center bottom;
+        --focus: center bottom;
         filter: grayscale(1) contrast(1.08);
       }
 
@@ -1201,6 +1191,7 @@
         object-fit: cover;
         /* leaves open sky at the top, where the script crosses */
         object-position: 50% 76%;
+        --focus: 50% 76%;
       }
 
       :where(:root:not([data-theme="hacker"])) .photo figcaption,
@@ -1424,16 +1415,25 @@
       }
 
       @media (max-width: 560px) {
+        /* one row, so the bar that follows you down the page stays slim. The
+           star has no room here; the open tab is the red one. */
         :where(:root:not([data-theme="hacker"])) .tabs {
-          gap: 0;
+          justify-content: space-between;
+          gap: 0 12px;
+          padding-block: 2px;
         }
 
-        :where(:root:not([data-theme="hacker"])) .tab:nth-child(n) {
-          flex: 1 0 50%;
-          max-width: 50%;
-          padding: 9px 0;
-          border: 0;
-          text-align: left;
+        :where(:root:not([data-theme="hacker"])) .tab {
+          padding: 11px 0;
+          font-size: clamp(0.8rem, 4vw, 1.15rem);
+        }
+
+        :where(:root:not([data-theme="hacker"])) .tab-index {
+          display: none;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .tab[aria-selected="true"] {
+          color: var(--red);
         }
       }
 
@@ -1666,6 +1666,11 @@
 
       [data-theme="hacker"] .enter {
         color: var(--red);
+      }
+
+      /* the prompt and tabs sit above the opening and share its screen */
+      [data-theme="hacker"] .entry {
+        min-height: calc(100svh - 130px);
       }
 
       /* ---- masthead */
@@ -2029,11 +2034,28 @@
       }
 
       @media (max-width: 560px) {
-        [data-theme="hacker"] .tab:nth-child(odd),
-        [data-theme="hacker"] .tab:nth-child(1),
-        [data-theme="hacker"] .tab:nth-child(2) {
-          border-color: var(--rule);
-          border-width: 1px;
+        /* the prompt scrolls away and the row of tabs is what sticks, so the
+           bar stays slim */
+        [data-theme="hacker"] .tabbar {
+          display: contents;
+        }
+
+        [data-theme="hacker"] .tabs {
+          position: sticky;
+          top: 0;
+          z-index: 9;
+          background: var(--paper);
+          border-bottom: 1px solid var(--rule);
+        }
+
+        [data-theme="hacker"] .tab {
+          padding: 11px 4px;
+          font-size: clamp(0.66rem, 3.1vw, 0.85rem);
+          letter-spacing: -0.02em;
+        }
+
+        [data-theme="hacker"] .tab-index {
+          display: none;
         }
       }
 
@@ -2074,41 +2096,114 @@
   <body>
     <div id="boot" hidden aria-live="polite" aria-label="Boot sequence"><span class="skip">any key skips</span></div>
 
-    <div class="entry" id="top">
-      <div class="strip telemetry">
-        <span
-          >Kyle &amp; Elise&nbsp;<button
-            class="mark"
-            id="mark"
-            type="button"
-            aria-label="Show the squares"
-          >
-            <span class="mark-glyph">&reg;</span
-            ><span class="mark-anim" aria-hidden="true"
-              ><svg class="paper heart" viewBox="0 0 32 29"><path d="M16 28C5 19 1 14 1 8.5A7.6 7.6 0 0 1 16 6a7.6 7.6 0 0 1 15 2.5C31 14 27 19 16 28Z" /></svg
-              ><ascii-art class="hack" piece="heart-3d" mono size="1.6" still></ascii-art></span
-            ></button
-          ></span
+    <div class="strip telemetry" id="top">
+      <span
+        >Kyle &amp; Elise&nbsp;<button
+          class="mark"
+          id="mark"
+          type="button"
+          aria-label="Show the squares"
         >
-        <span>Brooklyn, NY</span>
-        <span>Together since 2022</span>
-        <span class="red">Friday, July 9, 2027</span>
-        <button class="stabilize" id="stabilize" type="button" aria-pressed="false">
-          <span class="hack">[ stabilize ]</span>
+          <span class="mark-glyph">&reg;</span
+          ><span class="mark-anim" aria-hidden="true"
+            ><svg class="paper heart" viewBox="0 0 32 29"><path d="M16 28C5 19 1 14 1 8.5A7.6 7.6 0 0 1 16 6a7.6 7.6 0 0 1 15 2.5C31 14 27 19 16 28Z" /></svg
+            ><ascii-art class="hack" piece="heart-3d" mono size="1.6" still></ascii-art></span
+          ></button
+        ></span
+      >
+      <span>Brooklyn, NY</span>
+      <span>Together since 2022</span>
+      <span class="red">Friday, July 9, 2027</span>
+      <button class="stabilize" id="stabilize" type="button" aria-pressed="false">
+        <span class="hack">[ stabilize ]</span>
+      </button>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme" aria-pressed="false">
+        <span class="theme-toggle-dot" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <nav class="tabbar" id="tabbar" aria-label="Sections">
+      <form class="prompt" id="prompt" autocomplete="off">
+        <label class="prompt-ps1" for="cmd"><b>guest@kyle-elise</b>:~$</label>
+        <input id="cmd" name="cmd" type="text" spellcheck="false" autocapitalize="off" aria-label="Command" placeholder="help" />
+        <output class="prompt-out" id="prompt-out" for="cmd"></output>
+      </form>
+      <div class="tabs" role="tablist" aria-label="Wedding details">
+        <button
+          class="tab"
+          id="tab-day"
+          type="button"
+          role="tab"
+          aria-controls="panel-day"
+          aria-selected="true"
+          tabindex="0"
+        >
+          <span class="tab-index" aria-hidden="true">01</span>
+          <span class="tab-dot" aria-hidden="true">・</span>
+          The day
         </button>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme" aria-pressed="false">
-          <span class="theme-toggle-dot" aria-hidden="true"></span>
+        <button
+          class="tab"
+          id="tab-next"
+          type="button"
+          role="tab"
+          aria-controls="panel-next"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          <span class="tab-index" aria-hidden="true">02</span>
+          <span class="tab-dot" aria-hidden="true">・</span>
+          The next day
+        </button>
+        <button
+          class="tab"
+          id="tab-travel"
+          type="button"
+          role="tab"
+          aria-controls="panel-travel"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          <span class="tab-index" aria-hidden="true">03</span>
+          <span class="tab-dot" aria-hidden="true">・</span>
+          Travel
+        </button>
+        <button
+          class="tab"
+          id="tab-us"
+          type="button"
+          role="tab"
+          aria-controls="panel-us"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          <span class="tab-index" aria-hidden="true">04</span>
+          <span class="tab-dot" aria-hidden="true">・</span>
+          About us
         </button>
       </div>
+    </nav>
 
+    <div class="entry">
       <a class="doorway" href="#invitation">
         <div class="doorway-plate">
           <div class="doorway-mat">
-            <img
-              class="paper"
-              src="/assets/wedding/hello-there.jpg"
-              alt="Kyle and Elise leaning close to the camera in sunglasses under a pressed-tin ceiling"
-            />
+            <picture class="picture paper">
+              <source
+                type="image/avif"
+                srcset="/assets/wedding/hello-there-480.avif 480w, /assets/wedding/hello-there-800.avif 800w, /assets/wedding/hello-there-1206.avif 1206w"
+                sizes="(max-width: 720px) 100vw, 53vw"
+              />
+              <img
+                src="/assets/wedding/hello-there.jpg"
+                srcset="/assets/wedding/hello-there-800.jpg 800w, /assets/wedding/hello-there.jpg 1206w"
+                sizes="(max-width: 720px) 100vw, 53vw"
+                alt="Kyle and Elise leaning close to the camera in sunglasses under a pressed-tin ceiling"
+                fetchpriority="high"
+                decoding="async"
+                style="--small: url(/assets/wedding/hello-there-120.webp); --blur: url(data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABQBACdASoQABUAPu1iqU2ppaQiMAgBMB2JZACdMoB3L4h+akAQQqViyciAAJHddu6RFCF9GmrAO9ep2zTw4+Z28hm35muNyqq+HjUoLeSv1MLVA0wF6rPOdOT/bVqtvBcb6sHykEUrJfMi5zWuTGd2oz+zahIJ7J7HrsAE2+75CO1bNhbYU4AA)"
+              />
+            </picture>
             <scroll-art
               class="hack"
               piece="kyle-elise-hello"
@@ -2150,68 +2245,6 @@
         </p>
       </header>
 
-      <nav class="tabbar" id="tabbar" aria-label="Sections">
-        <form class="prompt" id="prompt" autocomplete="off">
-          <label class="prompt-ps1" for="cmd"><b>guest@kyle-elise</b>:~$</label>
-          <input id="cmd" name="cmd" type="text" spellcheck="false" autocapitalize="off" aria-label="Command" placeholder="help" />
-          <output class="prompt-out" id="prompt-out" for="cmd"></output>
-        </form>
-        <div class="tabs" role="tablist" aria-label="Wedding details">
-          <button
-            class="tab"
-            id="tab-day"
-            type="button"
-            role="tab"
-            aria-controls="panel-day"
-            aria-selected="true"
-            tabindex="0"
-          >
-            <span class="tab-index" aria-hidden="true">01</span>
-            <span class="tab-dot" aria-hidden="true">・</span>
-            The day
-          </button>
-          <button
-            class="tab"
-            id="tab-next"
-            type="button"
-            role="tab"
-            aria-controls="panel-next"
-            aria-selected="false"
-            tabindex="-1"
-          >
-            <span class="tab-index" aria-hidden="true">02</span>
-            <span class="tab-dot" aria-hidden="true">・</span>
-            The next day
-          </button>
-          <button
-            class="tab"
-            id="tab-travel"
-            type="button"
-            role="tab"
-            aria-controls="panel-travel"
-            aria-selected="false"
-            tabindex="-1"
-          >
-            <span class="tab-index" aria-hidden="true">03</span>
-            <span class="tab-dot" aria-hidden="true">・</span>
-            Travel
-          </button>
-          <button
-            class="tab"
-            id="tab-us"
-            type="button"
-            role="tab"
-            aria-controls="panel-us"
-            aria-selected="false"
-            tabindex="-1"
-          >
-            <span class="tab-index" aria-hidden="true">04</span>
-            <span class="tab-dot" aria-hidden="true">・</span>
-            About us
-          </button>
-        </div>
-      </nav>
-
       <div
         class="panel"
         id="panel-day"
@@ -2221,10 +2254,22 @@
       <section class="bay lead pictured">
         <h2><span class="paper">How the evening goes</span><span class="hack">cat the-day.txt</span></h2>
         <figure class="photo paper">
-          <img
-            src="/assets/wedding/waterfront.jpg"
-            alt="Kyle and Elise in sunglasses on a sunny waterfront"
-          />
+          <picture class="picture">
+            <source
+              type="image/avif"
+              srcset="/assets/wedding/waterfront-480.avif 480w, /assets/wedding/waterfront-800.avif 800w, /assets/wedding/waterfront-1125.avif 1125w"
+              sizes="(max-width: 720px) 100vw, 53vw"
+            />
+            <img
+              src="/assets/wedding/waterfront.jpg"
+              srcset="/assets/wedding/waterfront-800.jpg 800w, /assets/wedding/waterfront.jpg 1125w"
+              sizes="(max-width: 720px) 100vw, 53vw"
+              alt="Kyle and Elise in sunglasses on a sunny waterfront"
+              loading="lazy"
+              decoding="async"
+              style="--small: url(/assets/wedding/waterfront-120.webp); --blur: url(data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAAAQBACdASoQABwAPu1iqU2ppaOiMAgBMB2JZgC06YwotSsH2n8teTkX+AD+dvJmBc5znYR37P3YlJvoBf/DdGS9kz9kwxbK0ar+gLW2SnJn5SeH4/+dvxBrqT8qfmfKHT90PKC8hlBBHldZwdGG8yle46HQtO+/fIpLksh71V7LNFRZST3Qf8SAqN4uRAP5AwLwiZRafP4AAA==)"
+            />
+          </picture>
           <figcaption>A very blue day.</figcaption>
         </figure>
         <figure class="art hack">
@@ -2547,11 +2592,22 @@
         <ul class="plates booth">
           <li>
             <figure>
-              <img
-                src="/assets/wedding/leo-sierra.jpg"
-                alt="Leo the black cat walking past Sierra, who is lying on a rug"
-                loading="lazy"
-              />
+              <picture class="picture">
+                <source
+                  type="image/avif"
+                  srcset="/assets/wedding/leo-sierra-480.avif 480w, /assets/wedding/leo-sierra-800.avif 800w, /assets/wedding/leo-sierra-1000.avif 1000w"
+                  sizes="(max-width: 720px) 100vw, 34vw"
+                />
+                <img
+                  src="/assets/wedding/leo-sierra.jpg"
+                  srcset="/assets/wedding/leo-sierra-800.jpg 800w, /assets/wedding/leo-sierra.jpg 1000w"
+                  sizes="(max-width: 720px) 100vw, 34vw"
+                  alt="Leo the black cat walking past Sierra, who is lying on a rug"
+                  loading="lazy"
+                  decoding="async"
+                  style="--small: url(/assets/wedding/leo-sierra-120.webp); --blur: url(data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADQAwCdASoQABgAPu1iqU2ppaQiMAgBMB2JYwCw7BuZIgNxMP61TUAA/uns7Jwe8wXMoNhVouWSfjTNWABwa6D9/5R1oIIJKlxEKFAicCcJwmLKys2fsXtooFU1ACttd7w6td7aNBHUvKAeEtmXAYWyINgLQwAA)"
+                />
+              </picture>
               <figcaption>
                 <span class="telemetry idx">01</span>An unresolved dispute.
               </figcaption>
@@ -2559,12 +2615,23 @@
           </li>
           <li>
             <figure>
-              <img
-                class="pos-mid"
-                src="/assets/wedding/sierra-window.jpg"
-                alt="Sierra sitting on an ottoman looking out a Brooklyn window"
-                loading="lazy"
-              />
+              <picture class="picture">
+                <source
+                  type="image/avif"
+                  srcset="/assets/wedding/sierra-window-480.avif 480w, /assets/wedding/sierra-window-800.avif 800w, /assets/wedding/sierra-window-1125.avif 1125w"
+                  sizes="(max-width: 720px) 100vw, 34vw"
+                />
+                <img
+                  class="pos-mid"
+                  src="/assets/wedding/sierra-window.jpg"
+                  srcset="/assets/wedding/sierra-window-800.jpg 800w, /assets/wedding/sierra-window.jpg 1125w"
+                  sizes="(max-width: 720px) 100vw, 34vw"
+                  alt="Sierra sitting on an ottoman looking out a Brooklyn window"
+                  loading="lazy"
+                  decoding="async"
+                  style="--small: url(/assets/wedding/sierra-window-120.webp); --blur: url(data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADQAwCdASoQABwAPu1mqk2ppaQiMAgBMB2JQBadC7mszRye8LwkZgAA/nG/Qtky/+wJi6xr6X3F4oeOhEXsrql6A0BEJSfoFSOvChI5l9UqWUR5a5QEosvMqrqg2BQfz2HagI4zl4ro/pXwB0YeY1Da3lbbuhQL7PuhqI5ujPNJee8AAAA=)"
+                />
+              </picture>
               <figcaption>
                 <span class="telemetry idx">02</span>Sierra, supervising
                 Brooklyn.
@@ -2573,11 +2640,22 @@
           </li>
           <li>
             <figure>
-              <img
-                src="/assets/wedding/sierra-snow.jpg"
-                alt="Sierra bounding through deep snow on a city street"
-                loading="lazy"
-              />
+              <picture class="picture">
+                <source
+                  type="image/avif"
+                  srcset="/assets/wedding/sierra-snow-480.avif 480w, /assets/wedding/sierra-snow-800.avif 800w, /assets/wedding/sierra-snow-1125.avif 1125w"
+                  sizes="(max-width: 720px) 100vw, 34vw"
+                />
+                <img
+                  src="/assets/wedding/sierra-snow.jpg"
+                  srcset="/assets/wedding/sierra-snow-800.jpg 800w, /assets/wedding/sierra-snow.jpg 1125w"
+                  sizes="(max-width: 720px) 100vw, 34vw"
+                  alt="Sierra bounding through deep snow on a city street"
+                  loading="lazy"
+                  decoding="async"
+                  style="--small: url(/assets/wedding/sierra-snow-120.webp); --blur: url(data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADwAwCdASoQABwAPu1iqU2ppaOiMAgBMB2JZwAANuqO7woaKkhn7yIAAP2IG5iy0RwsjsOMAVGt6ix/jc0nThLv5zixmPPOF8k+h5lBVcj1kk70oRz2Pp45DZbKGtewxuRg5FBIqUt2dCzYzppvAAAA)"
+                />
+              </picture>
               <figcaption>
                 <span class="telemetry idx">03</span>Her preferred weather.
               </figcaption>
@@ -2599,11 +2677,22 @@
         <ul class="plates album">
           <li>
             <figure>
-              <img
-                src="/assets/wedding/santorini.jpg"
-                alt="Kyle and Elise at sunset over the caldera in Santorini"
-                loading="lazy"
-              />
+              <picture class="picture">
+                <source
+                  type="image/avif"
+                  srcset="/assets/wedding/santorini-480.avif 480w, /assets/wedding/santorini-800.avif 800w, /assets/wedding/santorini-1125.avif 1125w"
+                  sizes="(max-width: 720px) 100vw, 53vw"
+                />
+                <img
+                  src="/assets/wedding/santorini.jpg"
+                  srcset="/assets/wedding/santorini-800.jpg 800w, /assets/wedding/santorini.jpg 1125w"
+                  sizes="(max-width: 720px) 100vw, 53vw"
+                  alt="Kyle and Elise at sunset over the caldera in Santorini"
+                  loading="lazy"
+                  decoding="async"
+                  style="--small: url(/assets/wedding/santorini-120.webp); --blur: url(data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAADwAwCdASoQABwAPu1iqU2ppaQiMAgBMB2JYgCw+iMwgL+mMNaZe+4AAP78FoD7A87JI4B9vSVrPq7wjuXVhjicWZ4erRTBxbBfGx1drq7O6lSIinoNqfcJidTInbje+slLj5jGbwW2VFK5ZeE1THQKl2fhkYxVG2hKHA18k1dH58gBgl30XDWSLnRtk0/uYoH9eSP5IWXeATIlvcjj/lqp4Y/AMBimJQAAAA==)"
+                />
+              </picture>
               <figcaption>
                 <span class="telemetry idx">01</span>Santorini, at sunset.
               </figcaption>
@@ -2612,11 +2701,22 @@
           <!-- in the default look this one opens "The day" instead -->
           <li class="hack">
             <figure>
-              <img
-                src="/assets/wedding/waterfront.jpg"
-                alt="Kyle and Elise in sunglasses on a sunny waterfront"
-                loading="lazy"
-              />
+              <picture class="picture">
+                <source
+                  type="image/avif"
+                  srcset="/assets/wedding/waterfront-480.avif 480w, /assets/wedding/waterfront-800.avif 800w, /assets/wedding/waterfront-1125.avif 1125w"
+                  sizes="(max-width: 720px) 100vw, 53vw"
+                />
+                <img
+                  src="/assets/wedding/waterfront.jpg"
+                  srcset="/assets/wedding/waterfront-800.jpg 800w, /assets/wedding/waterfront.jpg 1125w"
+                  sizes="(max-width: 720px) 100vw, 53vw"
+                  alt="Kyle and Elise in sunglasses on a sunny waterfront"
+                  loading="lazy"
+                  decoding="async"
+                  style="--small: url(/assets/wedding/waterfront-120.webp); --blur: url(data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAAAQBACdASoQABwAPu1iqU2ppaOiMAgBMB2JZgC06YwotSsH2n8teTkX+AD+dvJmBc5znYR37P3YlJvoBf/DdGS9kz9kwxbK0ar+gLW2SnJn5SeH4/+dvxBrqT8qfmfKHT90PKC8hlBBHldZwdGG8yle46HQtO+/fIpLksh71V7LNFRZST3Qf8SAqN4uRAP5AwLwiZRafP4AAA==)"
+                />
+              </picture>
               <figcaption>
                 <span class="telemetry idx">02</span>A very blue day.
               </figcaption>
@@ -2624,11 +2724,22 @@
           </li>
           <li>
             <figure>
-              <img
-                src="/assets/wedding/elise-sierra.jpg"
-                alt="Elise laughing while holding Sierra, who is yelling"
-                loading="lazy"
-              />
+              <picture class="picture">
+                <source
+                  type="image/avif"
+                  srcset="/assets/wedding/elise-sierra-480.avif 480w, /assets/wedding/elise-sierra-800.avif 800w, /assets/wedding/elise-sierra-1125.avif 1125w"
+                  sizes="(max-width: 720px) 100vw, 53vw"
+                />
+                <img
+                  src="/assets/wedding/elise-sierra.jpg"
+                  srcset="/assets/wedding/elise-sierra-800.jpg 800w, /assets/wedding/elise-sierra.jpg 1125w"
+                  sizes="(max-width: 720px) 100vw, 53vw"
+                  alt="Elise laughing while holding Sierra, who is yelling"
+                  loading="lazy"
+                  decoding="async"
+                  style="--small: url(/assets/wedding/elise-sierra-120.webp); --blur: url(data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAwBACdASoQABwAPu1iqU2ppaOiMAgBMB2JYwCdABuUKpJ8sR5rcDW3yAAA/ua8mx+xODkzRqhb2nYJwtTYjT5ZqIpdRJlRET5bHnvZnK0WwuZzclBRO6uuxuNiH798AAjKxZ2WlcaAKoJ/8WbhsR5kPdpuN3FBMUwpH6sr4Y0AAA==)"
+                />
+              </picture>
               <figcaption>
                 <span class="telemetry idx">03</span>Elise and Sierra, in
                 agreement.
@@ -2637,11 +2748,22 @@
           </li>
           <li>
             <figure>
-              <img
-                src="/assets/wedding/elise.jpg"
-                alt="Elise laughing with her hand over her mouth"
-                loading="lazy"
-              />
+              <picture class="picture">
+                <source
+                  type="image/avif"
+                  srcset="/assets/wedding/elise-480.avif 480w, /assets/wedding/elise-800.avif 800w, /assets/wedding/elise-1000.avif 1000w"
+                  sizes="(max-width: 720px) 100vw, 53vw"
+                />
+                <img
+                  src="/assets/wedding/elise.jpg"
+                  srcset="/assets/wedding/elise-800.jpg 800w, /assets/wedding/elise.jpg 1000w"
+                  sizes="(max-width: 720px) 100vw, 53vw"
+                  alt="Elise laughing with her hand over her mouth"
+                  loading="lazy"
+                  decoding="async"
+                  style="--small: url(/assets/wedding/elise-120.webp); --blur: url(data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAACwBACdASoQABgAPu1iqk2ppaQiMAgBMB2JYgCdBPAKkjWrZUDMws4WJDL2mN4AAP72BnI3hrodx2a/NUotzH2m7+6xzy8w8paszxxrldSfHsIxI164ubmeFd0sId/Wp2AOLNdKTP7eD0PgAiHvttL11+7qHdSpii3Uc8H4P7ch4TPAEYjQxfQe0w1Hkh5mcAA=)"
+                />
+              </picture>
               <figcaption>
                 <span class="telemetry idx">04</span>Elise, mid-laugh.
               </figcaption>
@@ -2649,12 +2771,23 @@
           </li>
           <li>
             <figure>
-              <img
-                class="pos-low"
-                src="/assets/wedding/masks.jpg"
-                alt="Kyle and Elise lying down in face masks, being goofy"
-                loading="lazy"
-              />
+              <picture class="picture">
+                <source
+                  type="image/avif"
+                  srcset="/assets/wedding/masks-480.avif 480w, /assets/wedding/masks-800.avif 800w, /assets/wedding/masks-1125.avif 1125w"
+                  sizes="(max-width: 720px) 100vw, 53vw"
+                />
+                <img
+                  class="pos-low"
+                  src="/assets/wedding/masks.jpg"
+                  srcset="/assets/wedding/masks-800.jpg 800w, /assets/wedding/masks.jpg 1125w"
+                  sizes="(max-width: 720px) 100vw, 53vw"
+                  alt="Kyle and Elise lying down in face masks, being goofy"
+                  loading="lazy"
+                  decoding="async"
+                  style="--small: url(/assets/wedding/masks-120.webp); --blur: url(data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAACwBACdASoQABwAPu1iqk2ppaQiMAgBMB2JbACdMoR3AIJGV3OORDEW+ZKW8x9AAP7zeF2jRcrSxk5Iv8oV7b1PQkBsJlcu0aeai3XlELD6JUH49/eKNGLbfSDvJ3P8ESwk7+5fAJvNX4K0iMmxP4JGw3BsCmHKrcv8BuI3713a2rzr3ui6+ApXS8lzp/eELyeIAAAA)"
+                />
+              </picture>
               <figcaption>
                 <span class="telemetry idx">05</span>A normal Tuesday.
               </figcaption>
@@ -2709,10 +2842,11 @@
             panelOf(tab).hidden = !on;
           });
 
-          if (focus) target.focus();
+          if (focus) target.focus({ preventScroll: true });
           if (scroll) {
-            const bar = document.getElementById("tabbar");
-            if (bar.getBoundingClientRect().top < 0) bar.scrollIntoView();
+            // the bar is always on screen, so a press has to bring its
+            // section up to it, whichever way that is
+            panelOf(target).scrollIntoView();
           }
         }
 
@@ -2741,13 +2875,25 @@
 
             event.preventDefault();
             history.replaceState(null, "", "#" + keyOf(next));
-            select(keyOf(next), { focus: true });
+            select(keyOf(next), { focus: true, scroll: true });
           }
         );
 
         addEventListener("hashchange", () =>
           select(location.hash.slice(1), { scroll: true })
         );
+
+        // sections stop just under the bar, however tall it is
+        const bar = document.getElementById("tabbar");
+        const measure = () => {
+          const stuck = [bar, bar.querySelector(".tabs")].find(
+            (el) => el.offsetHeight && getComputedStyle(el).position === "sticky"
+          );
+          if (stuck)
+            document.documentElement.style.setProperty("--bar", stuck.offsetHeight + "px");
+        };
+        new ResizeObserver(measure).observe(bar.querySelector(".tabs"));
+        measure();
 
         select(location.hash.slice(1));
       })();
