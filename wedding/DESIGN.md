@@ -4,6 +4,8 @@ Drawn from two printed pieces, the save the date and the wedding invite. They ar
 
 It covers the default look. The terminal look (`?theme=hacker`) has its own rules and is not affected.
 
+The terminal look's pictures are drawn by `assets/ascii/scroll-art.js` from the small grey photos in `assets/ascii/photos/`. They stay completely still until the page scrolls, and then change by as much as the page moved. Don't give them a timer.
+
 ## Intent
 
 **A loud hand on a quiet page.** The pieces are nearly empty: white paper, one or two pictures, a few lines of tall capitals. Then someone writes across them in red marker. The feeling comes from that contrast, formal and a little unruly at once, which also suits the way this page talks.

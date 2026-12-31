@@ -1,184 +1,285 @@
 /*
- * scroll-art.js: <scroll-art piece="…"> is <ascii-art> for the wedding site's
- * portraits, with one difference: in hacker mode the picture shuffles a
- * little as you scroll. Each cell can slip one step up or down the character
- * ramp and the odd row slides a column, more while you are scrolling, almost
- * not at all once you stop. Minor differences, same picture.
+ * scroll-art.js: <scroll-art> draws the terminal look's pictures in small
+ * characters on a canvas. A picture never moves by itself. It changes only
+ * while the page scrolls, by as much as the page scrolled, and stops with it.
  *
- * It takes the same attributes as <ascii-art> (piece, size, look, chars,
- * mono, contrast, still) and the same custom properties (--ascii-size,
- * --ascii-ink), plus --ascii-font for the face, and renders with the
- * runtime's own restyle() and frameHTML(), so the output matches the
- * runtime's text rendering exactly when nothing is shuffling. Site-specific;
- * not part of the ascii-magic-art plugin.
+ *   photo="santorini"          a photo of us, from photos/<name>.webp: grey,
+ *                              cropped, with the contrast already raised
+ *   piece="nyc-skyline-night"  a scene from pieces/, whose clock is the scroll
+ *   data-ratio="0.9"           width over height, so the space is held early
+ *   data-width="542"           the widest it gets, in px
  *
- *   data-shuffle="hack"    (default) shuffle only while <html data-theme="hacker">
- *   data-shuffle="always"  shuffle in both themes
- *   data-shuffle="never"   plain player
+ * Photos: every character is picked by how much ink it has, measured in the
+ * page's own font, so more detail comes from smaller cells and not from a
+ * special set of characters. Each cell has several characters of equal
+ * weight, and scrolling swaps them: one full swap per TURN px of scroll. The
+ * picture is as clear in motion as at rest.
  */
-import { restyle, LOOKS, ramp } from "./runtime/glyphs.js";
-import { frameHTML } from "./runtime/player.js";
-
 const BASE = new URL(".", import.meta.url).href;
-const LEVELS = "▁▂▃▄▅▆▇█";
+const FONT = '"Berkeley Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
+const TURN = 600;         // px of scroll in which every character changes once
+const SCENE_SPEED = 90;   // px of scroll that move a scene by one second
+const SCENE_STEP = 40;    // a scene redraws every this many px
+const LEVELS = 48;
+const HIGHLIGHT = "#90e874";  // one step above --bright, for the lightest greys
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-const hash = (x, y, n) => {
-  let h = (x * 374761393 + y * 668265263 + n * 2147483647) | 0;
+const hash = (x, y) => {
+  let h = (x * 374761393 + y * 668265263) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
 
-/* ── one scroll clock for every portrait on the page ─────────────────────── */
+/* ── the scroll clock: distance only, no time ────────────────────────────── */
 const live = new Set();
-let lastY = scrollY, velocity = 0, bucket = 0, rafId = 0;
+let lastY = scrollY, travelled = 0, frame = 0, rest = 0;
 
-function schedule() {
-  if (!rafId) rafId = requestAnimationFrame(loop);
+const move = () => {
+  // on a slow device, leave a few frames free between redraws so the scroll
+  // itself stays smooth; the distance is kept, so nothing is lost
+  if (rest-- > 0) { frame = requestAnimationFrame(move); return; }
+  frame = 0;
+  const from = performance.now();
+  travelled += Math.abs(scrollY - lastY);
+  lastY = scrollY;
+  for (const el of live) el.move();
+  rest = Math.min(3, Math.floor((performance.now() - from) / 5));
+};
+
+addEventListener("scroll", () => {
+  if (reduced.matches || !live.size) { lastY = scrollY; return; }
+  if (!frame) frame = requestAnimationFrame(move);
+}, { passive: true });
+
+/* ── cell size: smaller on a phone, where the picture is smaller too ─────── */
+function cellFor(width) {
+  const dpr = Math.min(3, devicePixelRatio || 1);
+  const w = Math.max(4, Math.round(Math.max(width < 500 ? 2.1 : 3, width / 300) * dpr));
+  return { dpr, w, h: Math.round(w * 1.66) };
 }
 
-function loop(now) {
-  rafId = 0;
-  const y = scrollY, dy = Math.abs(y - lastY);
-  lastY = y;
-  velocity = velocity * 0.85 + dy * 0.3;
-  if (velocity < 0.05) velocity = 0;
-  bucket = Math.floor(y / 18);
-  for (const el of live) el.frame(now);
-  if (live.size) schedule();
+/* ── characters sorted by ink, kept as cell-sized masks ──────────────────── */
+const inks = new Map();
+function inkFor(cell) {
+  if (inks.has(cell.w)) return inks.get(cell.w);
+  const chars = Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i));
+  const sheet = document.createElement("canvas");
+  sheet.width = cell.w * chars.length;
+  sheet.height = cell.h;
+  const ctx = sheet.getContext("2d", { willReadFrequently: true });
+  ctx.font = `500 ${cell.w / 0.6}px ${FONT}`;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+  chars.forEach((c, i) => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(i * cell.w, 0, cell.w, cell.h);
+    ctx.clip();
+    ctx.fillText(c, (i + 0.5) * cell.w, cell.h * 0.54);
+    ctx.restore();
+  });
+  const px = ctx.getImageData(0, 0, sheet.width, cell.h).data;
+  const glyphs = chars.map((c, i) => {
+    const mask = new Float32Array(cell.w * cell.h);
+    let sum = 0;
+    for (let y = 0, k = 0; y < cell.h; y++)
+      for (let x = 0; x < cell.w; x++, k++) sum += mask[k] = px[(y * sheet.width + i * cell.w + x) * 4 + 3] / 255;
+    return { mask, ink: sum / mask.length };
+  }).sort((a, b) => a.ink - b.ink);
+  const most = glyphs[glyphs.length - 4].ink;
+  // the few characters that carry a weight (0 to 1) equally well
+  const near = (v) => [...glyphs].sort((a, b) => Math.abs(a.ink - v * most) - Math.abs(b.ink - v * most)).slice(0, 6);
+  inks.set(cell.w, near);
+  return near;
 }
 
-addEventListener("scroll", schedule, { passive: true });
+const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const pixel = (r, g, b, a) => ((a * 255) << 24 | b << 16 | g << 8 | r) >>> 0;
 
-/* ── the shuffle ─────────────────────────────────────────────────────────── */
-function jitter(out, lk, intensity) {
-  const str = typeof out === "string";
-  const text = str ? out : out.text;
-  const chars = lk.look ? LOOKS[lk.look] && LOOKS[lk.look].chars : lk.chars;
-  const R = [...(chars ? ramp(chars) : LEVELS)];
-  const idx = new Map(R.map((c, i) => [c, i]));
-  // one visible step: a single rung on a short ramp, a few on the 70-char dense one
-  const step = Math.max(1, Math.round(R.length / 14));
-  const rows = text.split("\n");
-  const colorRows = str ? null : out.color.split("\n");
-  for (let y = 0; y < rows.length; y++) {
-    let cells = [...rows[y]];
-    let col = colorRows ? [...colorRows[y]] : null;
-    // the odd row slides one column, wrapping, like a tear in the signal
-    const r = hash(y, bucket, 7);
-    if (r < intensity * 0.15) {
-      const left = r < intensity * 0.075;
-      cells = left ? [...cells.slice(1), cells[0]] : [cells[cells.length - 1], ...cells.slice(0, -1)];
-      if (col) col = left ? [...col.slice(1), col[0]] : [col[col.length - 1], ...col.slice(0, -1)];
-    }
-    // a few cells slip one step along the ramp; spaces stay spaces
-    for (let x = 0; x < cells.length; x++) {
-      const c = cells[x];
-      if (c === " ") continue;
-      const i = idx.get(c);
-      if (i === undefined) continue;
-      if (hash(x, y, bucket) >= intensity) continue;
-      const j = i + (hash(y, x, bucket + 1) < 0.5 ? -step : step);
-      if (j < 1 || j >= R.length) continue;
-      cells[x] = R[j];
-    }
-    rows[y] = cells.join("");
-    if (col) colorRows[y] = col.join("");
-  }
-  return str ? rows.join("\n") : { ...out, text: rows.join("\n"), color: colorRows.join("\n") };
+/* for each grey level, a tone and ready-made cells in that tone */
+const tileSets = new Map();
+function tilesFor(cell, tones) {
+  const key = [cell.w, ...tones].join();
+  if (tileSets.has(key)) return tileSets.get(key);
+  const near = inkFor(cell), colours = tones.map(rgb);
+  const lum = colours.map(([r, g, b]) => 0.21 * r + 0.72 * g + 0.07 * b);
+  const set = Array.from({ length: LEVELS }, (_, l) => {
+    const v = l / (LEVELS - 1);
+    if (v < 0.035) return null;
+    const i = v < 0.22 ? 0 : v < 0.52 ? 1 : v < 0.8 ? 2 : 3;
+    const weight = Math.min(1, (v * lum[3]) / lum[i]);
+    // characters alone never fill a cell, so lighter greys get a glow behind them
+    const glow = Math.max(0, v - 0.3) * 0.62;
+    return near(weight).map(({ mask }) => Uint32Array.from(mask, (m) => pixel(...colours[i], 1 - (1 - glow) * (1 - m))));
+  });
+  tileSets.set(key, set);
+  return set;
 }
 
-/* ── the element ─────────────────────────────────────────────────────────── */
 class ScrollArt extends HTMLElement {
-  static get observedAttributes() { return ["piece", "size", "look", "chars", "mono", "contrast", "still"]; }
-  connectedCallback() { this.setup(); this.start(); }
-  disconnectedCallback() { this.stop(); }
-  attributeChangedCallback(name) {
-    if (!this.isConnected || !this.pre) return;
-    if (name === "size") { this.applySize(); return; }   // the fit script resizes often; no restart needed
-    if (name === "still") { this.lastKey = ""; schedule(); return; }
-    this.start();
-  }
-
-  setup() {
-    if (this.pre) return;
-    const root = this.attachShadow({ mode: "open" });
-    root.innerHTML = `<style>
-      :host{display:inline-block;max-width:100%;overflow:hidden}
-      pre{margin:0;font:var(--ascii-size,12px)/1 var(--ascii-font,Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace);letter-spacing:0;white-space:pre;color:var(--ascii-ink,currentColor)}
-    </style><pre aria-hidden="true"></pre>`;
-    this.pre = root.querySelector("pre");
-    this.setAttribute("role", "img");
-  }
-
-  applySize() {
-    this.style.setProperty("--ascii-size", (parseFloat(this.getAttribute("size")) || 12) + "px");
-  }
-
-  async start() {
-    this.stop();
-    this.applySize();
-    const slug = (this.getAttribute("piece") || "").replace(/[^a-z0-9-]/g, "");
-    if (!slug) return;
-    const gen = (this.gen = (this.gen || 0) + 1);
-    try {
-      const mod = await import(`${BASE}pieces/${slug}.js`);
-      if (gen !== this.gen) return;
-      this.meta = mod.meta;
-      this.draw = mod.default();
-      if (!this.getAttribute("aria-label")) this.setAttribute("aria-label", mod.meta.name + ", animated ASCII art");
-    } catch (e) {
-      this.pre.textContent = `scroll-art: no piece "${slug}"`;
-      return;
+  connectedCallback() {
+    if (!this.canvas) {
+      const root = this.attachShadow({ mode: "open" });
+      root.innerHTML = "<style>:host{display:block}canvas{display:block}</style><canvas aria-hidden='true'></canvas>";
+      this.canvas = root.querySelector("canvas");
+      this.ctx = this.canvas.getContext("2d");
+      this.setAttribute("role", "img");
     }
-    this.t0 = performance.now();
-    this.lastRender = -1;
-    this.lastKey = "";
-    this.io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) { live.add(this); schedule(); } else live.delete(this);
-      }
-    });
+    this.io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { live.add(this); this.build(); } else live.delete(this);
+    }, { rootMargin: "25%" });
+    this.ro = new ResizeObserver(() => this.reserve());
+    this.reserve();
     this.io.observe(this);
-    this.render(0, 0);
+    this.ro.observe(this.parentElement);
   }
 
-  stop() {
-    if (this.io) this.io.disconnect();
-    this.io = null;
+  disconnectedCallback() {
+    this.io.disconnect();
+    this.ro.disconnect();
     live.delete(this);
   }
 
-  get look() {
-    return {
-      look: this.getAttribute("look") || undefined,
-      chars: this.getAttribute("chars") || undefined,
-      mono: this.hasAttribute("mono"),
-      gamma: this.hasAttribute("contrast") ? 0.35 + ((parseFloat(this.getAttribute("contrast")) || 0) / 100) * 0.8 : undefined,
+  /* hold the picture's space, and redraw it when its width has changed */
+  reserve() {
+    const room = this.parentElement.clientWidth;
+    if (!room) return;
+    const width = Math.min(room, +this.dataset.width || room);
+    const cell = cellFor(width);
+    const cols = Math.floor((width * cell.dpr) / cell.w);
+    const rows = Math.round((width * cell.dpr) / (+this.dataset.ratio || 1) / cell.h);
+    if (this.cols === cols && this.rows === rows && this.cell.w === cell.w) return;
+    Object.assign(this, { cell, cols, rows, built: false, image: null });
+    this.canvas.style.width = (cols * cell.w) / cell.dpr + "px";
+    this.canvas.style.height = (rows * cell.h) / cell.dpr + "px";
+    if (live.has(this)) this.build();
+  }
+
+  async build() {
+    if (this.built || !this.cols) return;
+    this.built = true;
+    const { cols, rows, cell } = this;
+    try {
+      await (this.getAttribute("piece") ? this.loadScene() : this.loadPhoto());
+    } catch (e) { this.built = false; return; }
+    if (cols !== this.cols || cell !== this.cell) return;   // resized meanwhile
+    this.canvas.width = cols * cell.w;
+    this.canvas.height = rows * cell.h;
+    this.image = this.ctx.createImageData(this.canvas.width, this.canvas.height);
+    this.pixels = new Uint32Array(this.image.data.buffer);
+    this.stride = this.canvas.width;
+    if (this.scene) this.startScene(); else this.startPhoto();
+    this.paint(travelled, 0, rows);
+    this.ctx.putImageData(this.image, 0, 0);
+  }
+
+  move() {
+    if (!this.paint || !this.image) return;
+    // only a photo's rows in view (or about to be) are worth redrawing; the
+    // others catch up from the distance when they arrive
+    const box = this.canvas.getBoundingClientRect();
+    const each = this.cell.h / this.cell.dpr, spare = innerHeight / 4;
+    if (box.bottom < -spare || box.top > innerHeight + spare) return;
+    if (this.scene) {
+      if (this.paint(travelled)) this.ctx.putImageData(this.image, 0, 0);
+      return;
+    }
+    const top = Math.max(0, Math.floor((-spare - box.top) / each));
+    const bottom = Math.min(this.rows, Math.ceil((innerHeight + spare - box.top) / each));
+    if (bottom <= top) return;
+    this.paint(travelled, top, bottom);
+    this.ctx.putImageData(this.image, 0, 0, 0, top * this.cell.h, this.canvas.width, (bottom - top) * this.cell.h);
+  }
+
+  /* ---- a photo */
+  async loadPhoto() {
+    if (this.photo) return;
+    const img = new Image();
+    img.src = `${BASE}photos/${this.getAttribute("photo")}.webp`;
+    await Promise.all([img.decode(), document.fonts.load(`500 12px ${FONT}`)]);
+    this.photo = img;
+  }
+
+  startPhoto() {
+    const { cols, rows, cell } = this;
+    const css = getComputedStyle(this);
+    const tones = [...["--dim", "--phosphor", "--bright"].map((v) => css.getPropertyValue(v).trim()), HIGHLIGHT];
+    const tiles = tilesFor(cell, tones);
+    const small = document.createElement("canvas");
+    small.width = cols;
+    small.height = rows;
+    const s = small.getContext("2d", { willReadFrequently: true });
+    s.imageSmoothingQuality = "high";
+    s.drawImage(this.photo, 0, 0, cols, rows);
+    const grey = s.getImageData(0, 0, cols, rows).data;
+    const n = cols * rows;
+    const level = new Uint8Array(n), start = new Float32Array(n), turn = new Int32Array(n).fill(-1);
+    for (let i = 0; i < n; i++) {
+      level[i] = Math.round((grey[i * 4] / 255) * (LEVELS - 1));
+      start[i] = hash(i % cols, (i / cols) | 0);
+    }
+    const { pixels, stride } = this;
+    this.paint = (distance, top, bottom) => {
+      const at = distance / TURN;
+      for (let y = top, i = top * cols; y < bottom; y++) {
+        for (let x = 0; x < cols; x++, i++) {
+          const now = Math.floor(at + start[i]);
+          if (now === turn[i]) continue;
+          turn[i] = now;
+          const set = tiles[level[i]];
+          if (!set) continue;
+          const tile = set[(hash(i, now) * set.length) | 0];
+          for (let r = 0, k = 0, o = y * cell.h * stride + x * cell.w; r < cell.h; r++, o += stride)
+            for (let c = 0; c < cell.w; c++) pixels[o + c] = tile[k++];
+        }
+      }
     };
   }
 
-  /* called every animation frame while on screen; renders only when something changed */
-  frame(now) {
-    if (!this.draw) return;
-    const still = this.hasAttribute("still") || reduced.matches;
-    const mode = this.dataset.shuffle || "hack";
-    const shuffling = !reduced.matches && mode !== "never" && (mode === "always" || document.documentElement.dataset.theme === "hacker");
-    const intensity = shuffling ? Math.min(0.3, 0.03 + velocity / 180) : 0;
-    const key = bucket + "|" + intensity.toFixed(2) + "|" + still;
-    const timeDue = !still && now - this.lastRender >= 100;   // the piece's own motion, at 10 fps
-    if (!timeDue && key === this.lastKey) return;
-    this.lastRender = now;
-    this.lastKey = key;
-    this.render(still ? 0 : (now - this.t0) / 1000, intensity);
+  /* ---- a scene: it brings its own characters and colours */
+  async loadScene() {
+    if (this.scene) return;
+    this.scene = await import(`${BASE}pieces/${this.getAttribute("piece")}.js`);
   }
 
-  render(t, intensity) {
-    const lk = this.look;
-    let out = restyle(this.draw(t), this.meta.palette, lk);
-    if (intensity > 0) out = jitter(out, lk, intensity);
-    const palette = typeof out === "string" ? null : out.palette || this.meta.palette;
-    this.pre.innerHTML = frameHTML(out, palette);
+  startScene() {
+    const { meta, default: create } = this.scene;
+    const { cols, rows, cell, pixels, stride } = this;
+    const draw = create({ cols, rows });
+    const near = inkFor(cell);
+    const SHADE = { "█": 1, "▓": 0.8, "▒": 0.55, "░": 0.35, " ": 0 };
+    const looks = new Map();      // character + colour → ready-made cells
+    const lookFor = (c, k) => {
+      if (looks.has(c + k)) return looks.get(c + k);
+      const v = SHADE[c] ?? 0.7, hex = meta.palette[k];
+      const blank = !v || !hex, [r, g, b] = rgb(hex || "#000000");
+      // the colour behind, then a character on top in a lighter shade of it
+      const lift = (n, m) => n + (255 - n) * m * 0.22;
+      const set = blank ? [new Uint32Array(cell.w * cell.h)]
+        : near(v).map(({ mask }) => Uint32Array.from(mask, (m) => pixel(lift(r, m), lift(g, m), lift(b, m), v * 0.9)));
+      looks.set(c + k, set);
+      return set;
+    };
+    const was = new Array(cols * rows);
+    let step = -1;
+    this.paint = (distance) => {
+      const at = Math.floor(distance / SCENE_STEP);
+      if (at === step) return false;
+      step = at;
+      const { text, color } = draw((at * SCENE_STEP) / SCENE_SPEED);
+      const T = text.split("\n"), C = color.split("\n");
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const i = y * cols + x, set = lookFor(T[y][x], C[y][x]);
+          if (was[i] === set) continue;
+          was[i] = set;
+          const tile = set[(hash(i, at) * set.length) | 0];
+          for (let r = 0, k = 0, o = y * cell.h * stride + x * cell.w; r < cell.h; r++, o += stride)
+            for (let c = 0; c < cell.w; c++) pixels[o + c] = tile[k++];
+        }
+      }
+      return true;
+    };
   }
 }
 

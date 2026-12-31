@@ -26,33 +26,48 @@ function hash(a, b, c) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-export default function create() {
-  const { cols, rows } = meta;
+/* The city is laid out on a 104 × 36 plan. Given a finer grid it draws the same
+   city with more windows, instead of the same windows made of bigger blocks. */
+export default function create({ cols = meta.cols, rows = meta.rows } = {}) {
+  const S = cols / meta.cols, V = rows / meta.rows;
   const g = new Grid(cols, rows);
   const r = rng(77);
-  const water = 29;
-  const stars = Array.from({ length: 40 }, () => [Math.floor(r() * cols), Math.floor(r() * 10), r() * 6.28]);
+  const water = Math.round(29 * V);
+  const stars = Array.from({ length: 40 }, () => [Math.floor(r() * cols), Math.floor(r() * 10 * V), r() * 6.28]);
   // layered towers: back, mid, front
   const layers = [];
   const spec = [[4, 9, 6, 18, 1, 0.45], [6, 12, 9, 22, 2, 0.55], [7, 13, 15, 25, 3, 0.6]];
   spec.forEach(([wmin, wvar, tmin, tvar, shade, dens], li) => {
     const list = [];
-    for (let x = -2 - li * 3; x < cols;) {
+    for (let x = -2 - li * 3; x < meta.cols;) {
       const w = wmin + Math.floor(r() * wvar);
       const top = tmin + Math.floor(r() * (tvar - tmin));
       const style = r();
-      list.push({ x, w, top, style, shade, dens, id: li * 1000 + list.length, win: Math.floor(r() * 3) });
+      const left = Math.round(x * S);
+      list.push({ x: left, w: Math.round((x + w) * S) - left, top: Math.round(top * V), style, shade, dens, id: li * 1000 + list.length, win: Math.floor(r() * 3) });
       x += w + (r() < 0.3 ? 1 : 0) - (li === 0 ? 1 : 0);
     }
     layers.push(list);
   });
   // heightmap of the skyline for reflections
   const sky = new Int16Array(cols * rows);
+  // clouds and ripples only slide sideways, so each column is worked out once
+  const slide = (fn, h) => {
+    const seen = new Map();
+    return (x) => {
+      let c = seen.get(x);
+      if (!c) { if (seen.size > cols * 4) seen.clear(); c = Float32Array.from({ length: h }, (_, y) => fn(x, y)); seen.set(x, c); }
+      return c;
+    };
+  };
+  const cloud = slide((x, y) => fbm((x / S) * 0.04, (y / V) * 0.2, 3, 9), water);
+  const ripple = slide((x, y) => fbm((x / S) * 0.12, ((y + water) / V) * 0.8, 2, 3), rows - water);
   return (t) => {
     g.clear();
+    const drift = Math.round(t * 0.5 * S), flow = Math.round((t * S) / 0.3);
     for (let y = 0; y < water; y++) {
       for (let x = 0; x < cols; x++) {
-        const c = fbm(x * 0.04 + t * 0.02, y * 0.2, 3, 9);
+        const c = cloud(x + drift)[y];
         const v = clamp((y / water) ** 1.25 + (c - 0.5) * 0.3);
         g.set(x, y, v > 0.55 ? "▓" : v > 0.3 ? "▒" : "░", KEYS[SKY + clamp(Math.floor(v * 12), 0, 11)]);
       }
@@ -65,10 +80,10 @@ export default function create() {
       // crown
       const cx = bx + Math.floor(w / 2);
       if (style > 0.8) { // spire with beacon
-        for (let y = top - 6; y < top; y++) g.set(cx, y, "│", KEYS[BLD + shade]);
-        g.set(cx, top - 7, Math.sin(t * 4 + b.id) > 0 ? "●" : "•", KEYS[RED + (Math.sin(t * 4 + b.id) > 0 ? 0 : 1)]);
+        for (let y = top - Math.round(6 * V); y < top; y++) g.set(cx, y, "│", KEYS[BLD + shade]);
+        g.set(cx, top - Math.round(6 * V) - 1, Math.sin(t * 4 + b.id) > 0 ? "●" : "•", KEYS[RED + (Math.sin(t * 4 + b.id) > 0 ? 0 : 1)]);
       } else if (style > 0.6) { // stepped crown
-        for (let s = 1; s <= 3; s++) for (let x = bx + s * 1; x < bx + w - s; x++) g.set(x, top - s, "█", KEYS[BLD + shade]);
+        for (let s = 1; s <= 3 * V; s++) for (let x = bx + s * 1; x < bx + w - s; x++) g.set(x, top - s, "█", KEYS[BLD + shade]);
       } else if (style > 0.45) { // antenna
         g.set(cx - 1, top - 1, "▄", KEYS[BLD + shade]); g.set(cx, top - 2, "╽", KEYS[BLD + shade]);
         g.set(cx, top - 3, Math.sin(t * 2.5 + b.id) > 0.3 ? "•" : "·", KEYS[RED]);
@@ -96,9 +111,9 @@ export default function create() {
     for (let y = water; y < rows; y++) {
       const d = (y - water) / (rows - water);
       for (let x = 0; x < cols; x++) {
-        const wob = Math.round(Math.sin(y * 1.7 + t * 2 + x * 0.15) * (1 + d * 2));
+        const wob = Math.round(Math.sin((y / V) * 1.7 + t * 2 + (x / S) * 0.15) * (1 + d * 2));
         const sy = water - 1 - (y - water) * 2;
-        const w = fbm(x * 0.12 - t * 0.4, y * 0.8, 2, 3);
+        const w = ripple(x - flow)[y - water];
         const srcIdx = (x + wob) + sy * cols;
         const sc = sy >= 0 && x + wob >= 0 && x + wob < cols ? g.co[srcIdx] : " ";
         const ki = KEYS.indexOf(sc), isLight = ki >= WIN && ki < WIN + 5;

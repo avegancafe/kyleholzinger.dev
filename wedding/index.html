@@ -2275,13 +2275,10 @@
             </picture>
             <scroll-art
               class="hack"
-              piece="kyle-elise-hello"
-              look="ascii"
-              mono
-              contrast="35"
-              data-cols="120"
-              data-max="18"
-              aria-label="Kyle and Elise leaning close to the camera in sunglasses under a pressed-tin ceiling, as animated ASCII art"
+              photo="hello-there"
+              data-ratio="1.204"
+              data-width="1300"
+              aria-label="Kyle and Elise leaning close to the camera in sunglasses under a pressed-tin ceiling, as ASCII art"
             ></scroll-art>
           </div>
         </div>
@@ -2299,11 +2296,9 @@
         <div class="lettering hack">
           <scroll-art
             class="hack"
-            piece="kyle-elise-santorini"
-            look="dense"
-            mono
-            data-cols="90"
-            data-max="10"
+            photo="santorini"
+            data-ratio="0.907"
+            data-width="542"
             aria-label="Kyle and Elise at sunset over the caldera in Santorini, as ASCII art"
           ></scroll-art>
         </div>
@@ -2374,12 +2369,12 @@
           <figcaption>A very blue day.</figcaption>
         </figure>
         <figure class="art hack">
-          <ascii-art
+          <scroll-art
             piece="nyc-skyline-night"
-            data-cols="104"
-            data-max="12"
-            aria-label="Greenpoint, from the river, animated ASCII art"
-          ></ascii-art>
+            data-ratio="1.739"
+            data-width="751"
+            aria-label="Greenpoint, from the river, as ASCII art"
+          ></scroll-art>
           <figcaption class="telemetry">Greenpoint, from the river</figcaption>
         </figure>
 
@@ -2467,11 +2462,9 @@
         <figure class="art hack">
           <scroll-art
             class="hack"
-            piece="elise-sierra-ascii"
-            look="dense"
-            mono
-            data-cols="80"
-            data-max="12"
+            photo="elise-sierra"
+            data-ratio="0.802"
+            data-width="578"
             aria-label="Elise laughing while holding Sierra, who is yelling, as ASCII art"
           ></scroll-art>
           <figcaption class="telemetry"><span class="hack">elise and sierra, in agreement</span></figcaption>
@@ -2514,11 +2507,9 @@
         <figure class="art hack">
           <scroll-art
             class="hack"
-            piece="kyle-elise-waterfront"
-            look="dense"
-            mono
-            data-cols="92"
-            data-max="12"
+            photo="waterfront"
+            data-ratio="0.939"
+            data-width="665"
             aria-label="Kyle and Elise in sunglasses on a sunny waterfront, as ASCII art"
           ></scroll-art>
           <figcaption class="telemetry"><span class="hack">a very blue day</span></figcaption>
@@ -2566,11 +2557,9 @@
         <figure class="art hack">
           <scroll-art
             class="hack"
-            piece="kyle-elise-masks"
-            look="dense"
-            mono
-            data-cols="120"
-            data-max="12"
+            photo="masks"
+            data-ratio="1.246"
+            data-width="867"
             aria-label="Kyle and Elise lying down in face masks, as ASCII art"
           ></scroll-art>
           <figcaption class="telemetry"><span class="hack">a normal tuesday</span></figcaption>
@@ -2662,11 +2651,9 @@
             <dd><span class="paper">Black, silent, fundamentally unknowable.</span><span class="hack">black, quiet</span></dd>
             <scroll-art
               class="hack"
-              piece="leo-ascii"
-              look="dense"
-              mono
-              data-cols="80"
-              data-max="6"
+              photo="leo-sierra"
+              data-ratio="0.802"
+              data-width="289"
               aria-label="Leo the black cat, as ASCII art"
             ></scroll-art>
           </div>
@@ -2676,11 +2663,9 @@
             <dd><span class="paper">Mischievous demon. Here for treats and a good time.</span><span class="hack">likes treats and snow</span></dd>
             <scroll-art
               class="hack"
-              piece="sierra-ascii"
-              look="dense"
-              mono
-              data-cols="96"
-              data-max="6"
+              photo="sierra-window"
+              data-ratio="0.98"
+              data-width="347"
               aria-label="Sierra looking out a Brooklyn window, as ASCII art"
             ></scroll-art>
           </div>
@@ -2996,33 +2981,6 @@
     </script>
 
     <script>
-      // Every piece has a fixed number of columns, so its width is
-      // cols × cell × font-size. Size each one from the box it sits in; the
-      // runtime only crops otherwise. A cell is 0.602 of the font size wide.
-      // Exposed on window because the theme switch swaps pieces and needs a
-      // refit afterwards.
-      (function () {
-        const fit = (el) => {
-          const w = el.parentElement.clientWidth;
-          if (!w) return;
-          const cols = +el.dataset.cols || 96;
-          const size = Math.min(+el.dataset.max || 14, w / cols / 0.602);
-          el.setAttribute("size", Math.max(2, size).toFixed(2));
-        };
-        const els = [...document.querySelectorAll("ascii-art[data-cols], scroll-art[data-cols]")];
-        const ro = new ResizeObserver((entries) => {
-          for (const e of entries)
-            for (const el of els) if (el.parentElement === e.target) fit(el);
-        });
-        els.forEach((el) => {
-          fit(el);
-          ro.observe(el.parentElement);
-        });
-        window.__fitArt = () => els.forEach(fit);
-      })();
-    </script>
-
-    <script>
       // Theme switch. The <html data-theme> was set before paint (head); this
       // owns changing it: the disc in the strip and the prompt's `paper` and
       // `hacker` commands (undocumented). The ASCII pieces only show in hacker
@@ -3070,7 +3028,6 @@
           if (theme === "hacker") url.searchParams.set("theme", "hacker"); else url.searchParams.delete("theme");
           history.replaceState(null, "", url);
           toggle.setAttribute("aria-pressed", String(theme === "hacker"));
-          window.__fitArt && window.__fitArt();
           if (theme === "hacker") { if (!root.classList.contains("is-stable")) startCrt(); } else stopCrt();
           if (theme === "hacker" && was !== "hacker") window.__boot && window.__boot();
         }
