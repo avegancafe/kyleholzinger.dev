@@ -1419,13 +1419,13 @@
            star has no room here; the open tab is the red one. */
         :where(:root:not([data-theme="hacker"])) .tabs {
           justify-content: space-between;
-          gap: 0 12px;
+          gap: 0 9px;
           padding-block: 2px;
         }
 
         :where(:root:not([data-theme="hacker"])) .tab {
           padding: 11px 0;
-          font-size: clamp(0.8rem, 4vw, 1.15rem);
+          font-size: clamp(0.72rem, 3.55vw, 1.15rem);
         }
 
         :where(:root:not([data-theme="hacker"])) .tab-index {
@@ -1761,43 +1761,50 @@
         color: var(--red);
       }
 
+      /* the tabs are a terminal's status line: numbered windows, the open one
+         inverted, and a count of days at the far end */
       [data-theme="hacker"] .tabs {
-        border-top: 1px solid var(--rule);
+        background: var(--rule);
+        padding-inline: calc(var(--gutter) - 10px);
       }
 
       [data-theme="hacker"] .tab {
+        flex: 0 0 auto;
         background: none;
-        color: var(--dim);
+        color: var(--phosphor);
         border: 0;
-        border-right: 1px solid var(--rule);
-        padding: 8px 18px;
+        padding: 6px 10px;
         text-transform: lowercase;
         letter-spacing: 0;
         transition: none;
       }
 
       [data-theme="hacker"] .tab:hover:not([aria-selected="true"]) {
-        background: var(--substrate);
-        color: var(--phosphor);
+        background: none;
+        color: var(--bright);
       }
 
       [data-theme="hacker"] .tab[aria-selected="true"] {
-        background: var(--substrate);
-        color: var(--bright);
-        box-shadow: inset 0 -2px 0 var(--phosphor);
-      }
-
-      [data-theme="hacker"] .tab-index::before {
-        content: "[";
+        background: var(--phosphor);
+        color: #000;
+        text-shadow: none;
       }
 
       [data-theme="hacker"] .tab-index::after {
-        content: "]";
+        content: ":";
       }
 
       [data-theme="hacker"] .tab-index,
       [data-theme="hacker"] .tab[aria-selected="true"] .tab-index {
-        color: var(--red);
+        color: inherit;
+      }
+
+      .tab-status {
+        margin-left: auto;
+        align-self: center;
+        padding: 0 10px;
+        color: var(--bright);
+        white-space: nowrap;
       }
 
       [data-theme="hacker"] .tab-dot {
@@ -1814,7 +1821,7 @@
 
       [data-theme="hacker"] section > h2::before,
       [data-theme="hacker"] footer h2::before {
-        content: "$ ";
+        content: "guest@kyle-elise:~$ ";
         color: var(--dim);
       }
 
@@ -1827,32 +1834,56 @@
         margin: 0 0 28px;
       }
 
-      [data-theme="hacker"] .facts > div,
+      /* details print as a table: a key, a value, then a comment */
+      [data-theme="hacker"] .facts {
+        display: block;
+        background: none;
+        border: 0;
+        border-left: 2px solid var(--rule);
+        margin: 0 0 28px;
+        padding: 2px 0 2px 18px;
+        max-width: 112ch;
+      }
+
+      [data-theme="hacker"] .facts > div {
+        display: grid;
+        grid-template-columns: 15ch minmax(20ch, 24ch) minmax(0, 1fr);
+        gap: 0 2ch;
+        align-items: baseline;
+        padding: 5px 0;
+        background: none;
+      }
+
       [data-theme="hacker"] .roster > div {
         padding: 14px 16px 16px;
       }
 
       [data-theme="hacker"] .facts dt {
-        color: var(--dim);
-      }
-
-      [data-theme="hacker"] .facts dt::after {
-        content: "=";
-        color: var(--rule);
-        margin-left: 2px;
+        font-size: 0.95rem;
+        letter-spacing: 0;
+        color: var(--phosphor);
       }
 
       [data-theme="hacker"] .facts .value {
-        font-size: 1.05rem;
+        font-size: 0.95rem;
         text-transform: lowercase;
         color: var(--bright);
-        margin: 6px 0 8px;
+        margin: 0;
       }
 
       [data-theme="hacker"] .facts dd,
       [data-theme="hacker"] .roster dd {
-        font-size: 0.9rem;
+        font-size: 0.95rem;
         color: var(--phosphor);
+        text-transform: lowercase;
+      }
+
+      [data-theme="hacker"] .facts dd {
+        margin: 0;
+        padding: 0;
+      }
+
+      [data-theme="hacker"] .roster dd {
         padding-top: 8px;
       }
 
@@ -1863,7 +1894,7 @@
       }
 
       [data-theme="hacker"] .facts address {
-        color: var(--dim);
+        color: var(--phosphor);
       }
 
       /* an address is already output; no comment marker in front of it */
@@ -2048,8 +2079,32 @@
           border-bottom: 1px solid var(--rule);
         }
 
+        [data-theme="hacker"] .tabs {
+          justify-content: space-between;
+          padding-inline: 12px;
+          background: var(--rule);
+        }
+
+        [data-theme="hacker"] .tab-status {
+          display: none !important;
+        }
+
+        [data-theme="hacker"] section > h2::before,
+        [data-theme="hacker"] footer h2::before {
+          content: "$ ";
+        }
+
+        [data-theme="hacker"] .facts > div {
+          grid-template-columns: 11ch minmax(0, 1fr);
+          padding: 8px 0;
+        }
+
+        [data-theme="hacker"] .facts dd {
+          grid-column: 1 / -1;
+        }
+
         [data-theme="hacker"] .tab {
-          padding: 11px 4px;
+          padding: 10px 6px;
           font-size: clamp(0.66rem, 3.1vw, 0.85rem);
           letter-spacing: -0.02em;
         }
@@ -2131,14 +2186,27 @@
       <div class="tabs" role="tablist" aria-label="Wedding details">
         <button
           class="tab"
-          id="tab-day"
+          id="tab-rsvp"
           type="button"
           role="tab"
-          aria-controls="panel-day"
+          aria-controls="panel-rsvp"
           aria-selected="true"
           tabindex="0"
         >
           <span class="tab-index" aria-hidden="true">01</span>
+          <span class="tab-dot" aria-hidden="true">・</span>
+          RSVP
+        </button>
+        <button
+          class="tab"
+          id="tab-day"
+          type="button"
+          role="tab"
+          aria-controls="panel-day"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          <span class="tab-index" aria-hidden="true">02</span>
           <span class="tab-dot" aria-hidden="true">・</span>
           The day
         </button>
@@ -2151,7 +2219,7 @@
           aria-selected="false"
           tabindex="-1"
         >
-          <span class="tab-index" aria-hidden="true">02</span>
+          <span class="tab-index" aria-hidden="true">03</span>
           <span class="tab-dot" aria-hidden="true">・</span>
           The next day
         </button>
@@ -2164,7 +2232,7 @@
           aria-selected="false"
           tabindex="-1"
         >
-          <span class="tab-index" aria-hidden="true">03</span>
+          <span class="tab-index" aria-hidden="true">04</span>
           <span class="tab-dot" aria-hidden="true">・</span>
           Travel
         </button>
@@ -2177,10 +2245,11 @@
           aria-selected="false"
           tabindex="-1"
         >
-          <span class="tab-index" aria-hidden="true">04</span>
+          <span class="tab-index" aria-hidden="true">05</span>
           <span class="tab-dot" aria-hidden="true">・</span>
           About us
         </button>
+        <span class="tab-status telemetry hack" id="tab-status"></span>
       </div>
     </nav>
 
@@ -2240,10 +2309,42 @@
         </div>
         <p class="lede">
           <span class="paper">You almost certainly know this already — word
-          of mouth has been running well ahead of the invitations.</span><span class="hack"># status: engaged. you almost certainly knew this already; word of
-          mouth has been running well ahead of the invitations.</span>
+          of mouth has been running well ahead of the invitations.</span><span class="hack"># getting married on friday, july 9, 2027, in brooklyn</span>
         </p>
       </header>
+
+      <div
+        class="panel"
+        id="panel-rsvp"
+        role="tabpanel"
+        aria-labelledby="tab-rsvp"
+      >
+      <section class="bay lead">
+        <h2><span class="paper">Are you coming?</span><span class="hack">rsvp --status</span></h2>
+        <p class="prose">
+          <span class="paper">Hold that thought. Replies are not open yet, and this is where you
+          will find them when they are.</span><span class="hack">replies are not open yet. this is where you will find them when they are.</span>
+        </p>
+
+        <dl class="facts">
+          <div>
+            <dt class="telemetry">RSVP</dt>
+            <span class="value">Not open</span>
+            <dd><span class="paper">You will hear from us. You will hear from us a lot.</span><span class="hack">you will hear from us when it opens</span></dd>
+          </div>
+          <div>
+            <dt class="telemetry">Until then</dt>
+            <span class="value">Save the date</span>
+            <dd><span class="paper">Friday, July 9, 2027, from 6 PM to midnight.</span><span class="hack">friday, july 9, 2027, 18:00 to 00:00</span></dd>
+          </div>
+          <div>
+            <dt class="telemetry">Allergies</dt>
+            <span class="value">We will ask</span>
+            <dd><span class="paper">There will be a place for them when you reply.</span><span class="hack">there will be a place for them when you reply</span></dd>
+          </div>
+        </dl>
+      </section>
+      </div>
 
       <div
         class="panel"
@@ -2292,34 +2393,34 @@
         -->
         <div class="prose">
           <p>
-            It starts at 6 PM and ends at midnight, all at one address, so you
-            only have to find us once.
+            <span class="paper">It starts at 6 PM and ends at midnight, all at one address, so you
+            only have to find us once.</span><span class="hack">starts at 6 pm, ends at midnight. everything is at one address.</span>
           </p>
           <p>
-            We get married first, while everyone is still paying attention. The
-            rest of the night is food and dancing.
+            <span class="paper">We get married first, while everyone is still paying attention. The
+            rest of the night is food and dancing.</span><span class="hack">ceremony first, then drinks, dinner and dancing.</span>
           </p>
         </div>
         <dl class="facts">
           <div>
             <dt class="telemetry"><span class="paper"><time datetime="18:00">6 PM</time></span><span class="hack"><time datetime="18:00">18:00</time></span></dt>
             <span class="value">Ceremony</span>
-            <dd><span class="paper">We get married. This is the part to be on time for.</span><span class="hack">exec marry. do not be late for this one</span></dd>
+            <dd><span class="paper">We get married. This is the part to be on time for.</span><span class="hack">please be on time</span></dd>
           </div>
           <div>
             <dt class="telemetry">Then</dt>
             <span class="value">Cocktail hour</span>
-            <dd><span class="paper">A drink in one hand, something small to eat in the other.</span><span class="hack">hands=2; drink=1, snack=1</span></dd>
+            <dd><span class="paper">A drink in one hand, something small to eat in the other.</span><span class="hack">drinks and small bites</span></dd>
           </div>
           <div>
             <dt class="telemetry">After that</dt>
             <span class="value">Dinner</span>
-            <dd><span class="paper">Sitting down, with several courses. Pace yourself.</span><span class="hack">seated; courses=several. pace yourself</span></dd>
+            <dd><span class="paper">Sitting down, with several courses to share. Pace yourself.</span><span class="hack">seated, several courses to share</span></dd>
           </div>
           <div>
             <dt class="telemetry"><span class="paper">Until midnight</span><span class="hack"><time datetime="00:00">until 00:00</time></span></dt>
             <span class="value">Dancing</span>
-            <dd><span class="paper">There is a DJ. This is why we bring up your shoes.</span><span class="hack">dj=yes. see also: shoes</span></dd>
+            <dd><span class="paper">There is a DJ. This is why we bring up your shoes.</span><span class="hack">with a dj</span></dd>
           </div>
         </dl>
 
@@ -2329,19 +2430,19 @@
             <span class="value"
               ><time datetime="2027-07-09">July 9, 2027</time></span
             >
-            <dd><span class="paper">The Friday. Clear the evening.</span><span class="hack">the friday. evening=cleared</span></dd>
+            <dd><span class="paper">The Friday. Clear the evening.</span><span class="hack">friday</span></dd>
           </div>
           <div>
             <dt class="telemetry">Place</dt>
             <span class="value"><span class="paper"><span class="vh">Rule of Thirds</span><span aria-hidden="true">Rule <span class="o">o</span>f Thirds</span></span><span class="hack">Rule of Thirds</span></span>
             <dd>
               <address>
-                171 Banker St<br />
+                29 Norman Ave<br />
                 Brooklyn, NY 11222
               </address>
               <a
                 class="telemetry maplink"
-                href="https://maps.apple.com/?q=Rule%20of%20Thirds&amp;address=171%20Banker%20St,%20Brooklyn,%20NY%2011222"
+                href="https://maps.apple.com/?q=29%20Norman%20Ave&amp;address=29%20Norman%20Ave,%20Brooklyn,%20NY%2011222"
                 ><span class="paper">Open in Maps</span><span class="hack">[ open --maps ]</span></a
               >
             </dd>
@@ -2349,12 +2450,7 @@
           <div>
             <dt class="telemetry">Dress code</dt>
             <span class="value">Cocktail attire</span>
-            <dd><span class="paper">Wear shoes you can dance in. We will be checking.</span><span class="hack">shoes: dance-ready required. compliance will be checked</span></dd>
-          </div>
-          <div>
-            <dt class="telemetry">RSVP</dt>
-            <span class="value">Not open</span>
-            <dd><span class="paper">You will hear from us. You will hear from us a lot.</span><span class="hack">status=closed; notifications=many</span></dd>
+            <dd><span class="paper">Wear shoes you can dance in. We will be checking.</span><span class="hack">wear shoes you can dance in</span></dd>
           </div>
         </dl>
       </section>
@@ -2381,8 +2477,8 @@
           <figcaption class="telemetry"><span class="hack">elise and sierra, in agreement</span></figcaption>
         </figure>
         <p class="prose">
-          We are planning brunch at a bar on the Saturday. No structure, no
-          speeches, no obligation — come if you are still in town and hungry.
+          <span class="paper">We are planning brunch at a bar on the Saturday. No structure, no
+          speeches, no obligation — come if you are still in town and hungry.</span><span class="hack">brunch at a bar on saturday. optional: come if you are still in town.</span>
         </p>
 
         <dl class="facts">
@@ -2391,17 +2487,17 @@
             <span class="value"
               ><time datetime="2027-07-10">July 10, 2027</time></span
             >
-            <dd><span class="paper">The Saturday. Recover first.</span><span class="hack">the saturday. recover first</span></dd>
+            <dd><span class="paper">The Saturday. Recover first.</span><span class="hack">saturday</span></dd>
           </div>
           <div>
             <dt class="telemetry">Time</dt>
             <span class="value"><time datetime="16:00">Around 4 PM</time></span>
-            <dd><span class="paper">Loosely. It is brunch.</span><span class="hack">approx. it is brunch</span></dd>
+            <dd><span class="paper">Loosely. It is brunch.</span><span class="hack">approximate</span></dd>
           </div>
           <div>
             <dt class="telemetry">Place</dt>
             <span class="value">A bar</span>
-            <dd><span class="paper">We will post which one here once it is booked.</span><span class="hack">which=tbd. address goes here once booked</span></dd>
+            <dd><span class="paper">We will post which one here once it is booked.</span><span class="hack">the address goes here once it is booked</span></dd>
           </div>
         </dl>
       </section>
@@ -2428,9 +2524,9 @@
           <figcaption class="telemetry"><span class="hack">a very blue day</span></figcaption>
         </figure>
         <p class="prose">
-          Greenpoint is the top of Brooklyn, across the river from midtown. It
+          <span class="paper">Greenpoint is the top of Brooklyn, across the river from midtown. It
           is easier to reach than people expect and harder to leave than people
-          plan for.
+          plan for.</span><span class="hack">greenpoint is at the top of brooklyn, across the river from midtown.</span>
         </p>
 
         <dl class="facts">
@@ -2438,8 +2534,8 @@
             <dt class="telemetry">Subway</dt>
             <span class="value">G to Nassau Av</span>
             <dd>
-              Greenpoint Av works too. From Manhattan, take the L to Bedford Av
-              and walk up through the park.
+              Greenpoint Av works too, and has an elevator. From Manhattan, take
+              the L to Bedford Av and walk up through the park.
             </dd>
           </div>
           <div>
@@ -2447,15 +2543,16 @@
             <span class="value">LaGuardia</span>
             <dd>
               <span class="paper">Closest by a wide margin. And JFK and Newark are technically…
-              options.</span><span class="hack">closest by a wide margin. jfk, ewr: technically... options</span>
+              options.</span><span class="hack">closest airport. jfk and newark also work</span>
             </dd>
           </div>
           <div>
             <dt class="telemetry">Driving</dt>
-            <span class="value">Do not</span>
+            <span class="value"><span class="paper">Do not</span><span class="hack">not recommended</span></span>
             <dd>
               <span class="paper">Street parking in Greenpoint on a Friday night is a character
-              test. Take a car service.</span><span class="hack">street parking on a friday night is a character test. exec car-service</span>
+              test. Take a car service, or reserve a spot in the William
+              Vale’s garage up to a week ahead.</span><span class="hack">street parking is hard on a friday night. take a car service, or reserve a spot in the william vale garage up to a week ahead</span>
             </dd>
           </div>
         </dl>
@@ -2552,17 +2649,17 @@
           <div>
             <dt>Elise</dt>
             <span class="tag telemetry">Unit 01</span>
-            <dd><span class="paper">Outvoted by the pets regularly.</span><span class="hack">outvoted-by-pets: regularly</span></dd>
+            <dd><span class="paper">Outvoted by the pets regularly.</span><span class="hack">outvoted by the pets</span></dd>
           </div>
           <div>
             <dt>Kyle</dt>
             <span class="tag telemetry">Unit 02</span>
-            <dd><span class="paper">Same. They run our household.</span><span class="hack">same. pets=root</span></dd>
+            <dd><span class="paper">Same. They run our household.</span><span class="hack">also outvoted</span></dd>
           </div>
           <div>
             <dt>Leo</dt>
             <span class="tag telemetry">Cat</span>
-            <dd><span class="paper">Black, silent, fundamentally unknowable.</span><span class="hack">black; silent; unknowable</span></dd>
+            <dd><span class="paper">Black, silent, fundamentally unknowable.</span><span class="hack">black, quiet</span></dd>
             <scroll-art
               class="hack"
               piece="leo-ascii"
@@ -2576,7 +2673,7 @@
           <div>
             <dt>Sierra</dt>
             <span class="tag telemetry">Dog</span>
-            <dd><span class="paper">Mischievous demon. Here for treats and a good time.</span><span class="hack">mischievous demon. wants=treats,fun</span></dd>
+            <dd><span class="paper">Mischievous demon. Here for treats and a good time.</span><span class="hack">likes treats and snow</span></dd>
             <scroll-art
               class="hack"
               piece="sierra-ascii"
@@ -2668,10 +2765,10 @@
       </div>
 
       <section class="bay">
-        <h2><span class="paper">Enjoy these pictures of us being cute</span><span class="hack">cat pictures.txt</span></h2>
+        <h2><span class="paper">Enjoy these pictures of us being cute</span><span class="hack">ls pictures/</span></h2>
         <p class="prose">
-          There is no "our story" section on this website. Nobody has ever
-          finished reading one.
+          <span class="paper">There is no "our story" section on this website. Nobody has ever
+          finished reading one.</span><span class="hack">a few photos of us.</span>
         </p>
 
         <ul class="plates album">
@@ -2805,8 +2902,7 @@
       <h2><span class="paper"><span class="vh">Questions</span><span aria-hidden="true">Questi<span class="o">o</span>ns</span></span><span class="hack">man questions</span></h2>
       <p class="prose">
         <span class="paper">Text us. If you don’t have our numbers, that is itself an answer, but
-        find Kyle on the internet and we will sort it out.</span><span class="hack">text us. no number on file is itself an answer, but kyle is
-        findable on the internet and we will sort it out.</span>
+        find Kyle on the internet and we will sort it out.</span><span class="hack">text us. if you do not have our numbers, look kyle up online.</span>
       </p>
       <p class="prose">
         There is also an easter egg somewhere in this website. First one to find
@@ -2817,7 +2913,7 @@
       <div class="signoff telemetry">
         <a href="/">kyleholzinger.dev</a>
         <span class="hack">exit 0</span>
-        <span><span class="paper">Rev 07</span><span class="hack">rev 07</span></span>
+        <span><span class="paper">Rev 08</span><span class="hack">rev 08</span></span>
         <span class="red"><span class="paper">Updated Dec 2026</span><span class="hack">updated dec 2026</span></span>
       </div>
     </footer>
@@ -3007,7 +3103,7 @@
           ["password: ", "••••••••"],
           ["mounting /invitation ........ ", "OK"],
           ["starting wedding.service ..... ", "OK"],
-          ["loading guests (you) ......... ", "OK"],
+          ["loading schedule ............. ", "OK"],
           ["", ""],
           ["welcome. type help.", ""],
         ];
@@ -3070,7 +3166,7 @@
 
     <script>
       // The prompt. In hacker mode the tab bar is a shell: type a section
-      // name, a number, or one of a few commands. Digits 1-4 work anywhere
+      // name, a number, or one of a few commands. Digits 1-5 work anywhere
       // outside the input. Tab clicks keep working through the same select().
       (function () {
         const form = document.getElementById("prompt");
@@ -3088,7 +3184,11 @@
           out.textContent = msg;
           out.classList.toggle("is-err", err);
         };
-        const HELP = "sections: " + keys.join("  ") + "   (or 1-4)   ·   stabilize, ls, clear, exit";
+        const days = Math.ceil((new Date(2027, 6, 9) - new Date()) / 864e5);
+        if (days > 0)
+          document.getElementById("tab-status").textContent =
+            days === 1 ? "1 day to go" : days + " days to go";
+        const HELP = "sections: " + keys.join("  ") + "   (or 1-5)   ·   stabilize, ls, clear, exit";
 
         form.addEventListener("submit", (e) => {
           e.preventDefault();
@@ -3096,7 +3196,7 @@
           input.value = "";
           if (!raw) return;
           const [cmd, ...args] = raw.toLowerCase().replace(/^(cd|open|cat|go)\s+/, "").split(/\s+/);
-          const alias = { 1: "day", 2: "next", 3: "travel", 4: "us", "the-day": "day", "next-day": "next", household: "us", pets: "us", hotels: "travel", stay: "travel" };
+          const alias = { 1: "rsvp", 2: "day", 3: "next", 4: "travel", 5: "us", reply: "rsvp", "the-day": "day", "next-day": "next", household: "us", pets: "us", hotels: "travel", stay: "travel" };
           const key = alias[cmd] || cmd.replace(/\.txt$/, "");
           if (keys.includes(key)) { go(key); say("$ " + raw); return; }
           switch (cmd) {
@@ -3109,9 +3209,8 @@
             case "stabilize": window.__stabilize(true); say("picture stabilized"); break;
             case "destabilize": case "unstabilize": window.__stabilize(false); say("picture destabilized"); break;
             case "whoami": say("guest"); break;
-            case "date": say("fri jul 9 2027, the friday. clear the evening."); break;
-            case "rsvp": say("rsvp: status=closed. you will hear from us. a lot."); break;
-            case "sudo": say("guest is not in the sudoers file. this incident will be reported (to elise).", true); break;
+            case "date": say("fri jul 9 2027, 18:00 to 00:00"); break;
+            case "sudo": say("guest is not in the sudoers file.", true); break;
             case "exit": case "logout": say("logout"); setTimeout(() => (location.href = "/"), 400); break;
             default: say(`${cmd}: command not found. try help`, true);
           }
@@ -3121,7 +3220,7 @@
           if (document.documentElement.dataset.theme !== "hacker") return;
           if (e.metaKey || e.ctrlKey || e.altKey) return;
           const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
-          if (!typing && "1234".includes(e.key) && e.key) { if (go(keys[+e.key - 1])) e.preventDefault(); }
+          if (!typing && "12345".includes(e.key) && e.key) { if (go(keys[+e.key - 1])) e.preventDefault(); }
           if (!typing && e.key === "Enter" && location.hash === "" && scrollY < 40) {
             document.querySelector(".doorway").click();
           }
