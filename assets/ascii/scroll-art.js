@@ -97,6 +97,21 @@ function inkFor(cell) {
   return near;
 }
 
+/* ── the files, each fetched once and kept ────────────────────────────────── */
+const files = new Map();
+const once = (key, get) => {
+  if (!files.has(key)) files.set(key, get().catch((e) => { files.delete(key); throw e; }));
+  return files.get(key);
+};
+const photoFile = (name, early) => once("photo " + name, async () => {
+  const img = new Image();
+  if (early) img.fetchPriority = "low";
+  img.src = `${BASE}photos/${name}.webp`;
+  await img.decode();
+  return img;
+});
+const sceneFile = (name) => once("piece " + name, () => import(`${BASE}pieces/${name}.js`));
+
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const pixel = (r, g, b, a) => ((a * 255) << 24 | b << 16 | g << 8 | r) >>> 0;
 
@@ -175,6 +190,7 @@ class ScrollArt extends HTMLElement {
     if (this.scene) this.startScene(); else this.startPhoto();
     this.paint(travelled, 0, rows);
     this.ctx.putImageData(this.image, 0, 0);
+    this.dispatchEvent(new Event("drawn"));
   }
 
   move() {
@@ -198,10 +214,7 @@ class ScrollArt extends HTMLElement {
   /* ---- a photo */
   async loadPhoto() {
     if (this.photo) return;
-    const img = new Image();
-    img.src = `${BASE}photos/${this.getAttribute("photo")}.webp`;
-    await Promise.all([img.decode(), document.fonts.load(`500 12px ${FONT}`)]);
-    this.photo = img;
+    [this.photo] = await Promise.all([photoFile(this.getAttribute("photo")), document.fonts.load(`500 12px ${FONT}`)]);
   }
 
   startPhoto() {
@@ -245,7 +258,7 @@ class ScrollArt extends HTMLElement {
   /* ---- a scene: it brings its own characters and colours */
   async loadScene() {
     if (this.scene) return;
-    this.scene = await import(`${BASE}pieces/${this.getAttribute("piece")}.js`);
+    this.scene = await sceneFile(this.getAttribute("piece"));
   }
 
   startScene() {
@@ -291,3 +304,12 @@ class ScrollArt extends HTMLElement {
 }
 
 if (!customElements.get("scroll-art")) customElements.define("scroll-art", ScrollArt);
+
+/* every picture's file ahead of time, when the page says it has room for it */
+const fetchAll = () => {
+  for (const el of document.querySelectorAll("scroll-art")) {
+    const [photo, piece] = ["photo", "piece"].map((a) => el.getAttribute(a));
+    (photo ? photoFile(photo, true) : sceneFile(piece)).catch(() => {});
+  }
+};
+if (window.__fetchAll) fetchAll(); else addEventListener("fetch-all", fetchAll, { once: true });

@@ -3018,6 +3018,47 @@
     </script>
 
     <script>
+      // Everything up front: once the first screen's pictures are in, fetch the
+      // pictures of every tab and of the other look, at low priority, so a
+      // tab or a theme never waits. scroll-art.js listens for the event and
+      // fetches its own files the same way. Skipped when the visitor's browser
+      // asks to save data; the pictures then load as they come into view.
+      (function () {
+        if (navigator.connection && navigator.connection.saveData) return;
+        const pictures = [...document.images];
+        const fetched = (img) =>
+          img.complete ? 0 : new Promise((done) => { img.onload = img.onerror = done; });
+        const first = pictures.filter((img) => img.loading !== "lazy" && img.offsetParent);
+        // the terminal look's first picture is drawn, and says when it is
+        if (document.documentElement.dataset.theme === "hacker")
+          first.push(document.querySelector(".doorway scroll-art"));
+        const shown = (el) =>
+          el.matches("img") ? fetched(el) : new Promise((done) => el.addEventListener("drawn", done, { once: true }));
+        const atMost = new Promise((done) => setTimeout(done, 3000));
+
+        Promise.race([Promise.all(first.map(shown)), atMost]).then(() => {
+          for (const img of pictures) {
+            if (!img.offsetParent) img.fetchPriority = "low";
+            img.loading = "eager";
+            // decoded ahead and painted with its tab, so there's no step from
+            // blur to picture, and the blur's own files are no longer needed
+            Promise.resolve(fetched(img)).then(() => ready(img));
+          }
+          for (const face of ['1em "Berkeley Mono"', '1em "EB Garamond"', '500 1em "EB Garamond"', 'italic 1em "EB Garamond"', '1em "Viaoda Libre"'])
+            document.fonts.load(face).catch(() => {});
+          window.__fetchAll = true;
+          dispatchEvent(new Event("fetch-all"));
+        });
+
+        async function ready(img) {
+          try { await img.decode(); } catch (e) { return; }
+          img.decoding = "sync";
+          if (img.closest(".picture")) img.style.background = "none";
+        }
+      })();
+    </script>
+
+    <script>
       // Theme switch. The <html data-theme> was set before paint (head); this
       // owns changing it: the disc in the strip and the prompt's `paper` and
       // `hacker` commands (undocumented). The ASCII pieces only show in hacker
