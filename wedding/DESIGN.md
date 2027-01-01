@@ -90,18 +90,27 @@ Measured on the artwork as a share of its width, then used as the page's own pro
 
 ## The bar
 
-Seven tabs and the dark mode button, in both looks: RSVP (which reads Home on every other tab), Welcome Drinks, The Big Day, Travel, Q&A, Registry, About Us.
+Seven tabs and the theme switch: RSVP (which reads Home on every other tab), Welcome Drinks, The Big Day, Travel, Q&A, Registry, About Us. It stays on screen in both looks, and each look has a bar of its own.
 
-- **At the top of a page it runs edge to edge. Scroll, and its sides come in and snap shut around the tabs as a floating pill.** It's the one thing on the page that floats, so it's the one thing with round ends, a shadow and a frosted ground.
-- **No script moves it.** A CSS scroll timeline flips `--stuck` after 16px, and two springs answer: `--in` makes the trip, `--snap` makes the same trip and overshoots. Their difference is the bounce, in pixels, so it's the same size on every screen.
+### On paper
+
+- **At the top of a page it runs edge to edge. Scroll, and its sides come in around the tabs and settle as a floating pill.** It's the one thing on the page that floats, so it's the one thing with round ends, a shadow and a frosted ground.
+- **It fires once, on its own clock.** A CSS scroll timeline flips `--stuck` after 24px, and transitions do the rest. Nothing follows the finger, and no script runs.
+- **One spring moves everything**: sides, corners, names, drop. It goes past its mark once and comes home. Bounce 0.3 over 0.5s on a wide screen, which is 5% past. On a phone the trip is only 16px, so bounce 0.45 over 0.45s, 13% past, or about 2px. Those are the perceived times; the tails take 0.75s and 0.85s to settle.
+- **Keep the overshoot a share of the trip.** A bounce in fixed pixels once made the phone's kick longer than its trip. Apple's guide calls 0.3 noticeable and more than 0.4 too much for most things; stay near it. Never let the trip stop and then start a second movement.
+- **The bar is laid out as the pill,** and the names slide by `translate`. Don't animate padding, margin or width on them.
 - **Where scroll timelines don't exist** the bar is always the pill. Where a visitor asks for less motion it changes in one step.
 - **On a phone** (760px and under) the bar shows the open tab's name, the switch and a menu that opens all seven.
-- **The pill's width is set by hand** in `--names`, the seven names' widths added up. A new or renamed tab has to change it, in both looks.
-- **The open tab** is white on a black pill of its own, and black on green in the terminal look.
+- **The pill's width is set by hand** in `--names`, the seven names' widths added up. A new or renamed tab has to change it.
+- **The open tab** is white on a black pill of its own.
+
+### In the terminal
+
+A plain status line, edge to edge, the open tab inverted. It never changes shape. On a phone it takes two rows, so all seven stay in view. The prompt sits under it and scrolls away.
 
 ## The ends of the page
 
-- **The top has only the bar.** In the terminal look the prompt sits under it and scrolls away.
+- **The top has only the bar.**
 - **The bottom line says who, where, since when and when,** with the days to go at the far right, counted by the date in New York. The number is a drawing like every other word: one file per day in `lettering/days/`.
 
 ## The schedule and the map

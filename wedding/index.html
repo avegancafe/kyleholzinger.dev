@@ -2044,125 +2044,16 @@
       }
 
       /* =====================================================================
-         THE BAR. At the top of the page it runs edge to edge. Scroll, and its
-         sides come in and snap shut around the tabs as a floating pill.
-
-         No script: a scroll timeline on <html> flips --stuck from 0 to 1, and
-         the bar answers with two springs.
-           --in    the trip, 0 (bar) to 1 (pill)
-           --snap  the same trip, but it overshoots and rings
-         Their difference is the bounce. It's added in pixels, so a wide
-         screen's pill bounces no harder than a phone's.
-
-         A browser without scroll timelines always shows the pill.
+         THE BAR. The same seven tabs and a theme switch in both looks, and a
+         different bar for each.
          ===================================================================== */
 
-      @property --stuck {
-        syntax: "<integer>";
-        inherits: true;
-        initial-value: 0;
-      }
-
-      @property --in {
-        syntax: "<number>";
-        inherits: true;
-        initial-value: 0;
-      }
-
-      @property --snap {
-        syntax: "<number>";
-        inherits: true;
-        initial-value: 0;
-      }
-
-      @property --open {
-        syntax: "<number>";
-        inherits: true;
-        initial-value: 0;
-      }
-
-      @keyframes stuck {
-        from {
-          --stuck: 0;
-        }
-        to {
-          --stuck: 1;
-        }
-      }
-
-      :root {
-        --bar-h: 64px;
-        --float: 12px;
-        scroll-padding-top: calc(var(--bar-h) + var(--float) * 2);
-      }
-
-      @supports (animation-timeline: scroll()) {
-        :root {
-          animation: stuck linear both;
-          animation-timeline: scroll(root);
-          animation-range: 16px 17px;
-        }
-      }
-
-      @supports not (animation-timeline: scroll()) {
-        :root {
-          --stuck: 1;
-        }
-      }
-
       .tabbar {
-        /* the pill's width: seven names, their room, and the switch */
-        --room: 18px;
-        --names: 21.7em;
-        --pill: calc(var(--names) + 14 * var(--room) + 78px);
-        --edge: var(--margin);
-        --bounce: calc(var(--snap) - var(--in));
-        --side: max(0px, (100% - var(--pill)) / 2 * var(--in) + var(--bounce) * 34px);
-        --in: var(--stuck);
-        --snap: var(--stuck);
-        transition:
-          --in 0.33s cubic-bezier(0.45, 0, 0.25, 1),
-          --snap 0.9s linear(0, 0.007, 0.03, 0.078, 0.159, 0.284, 0.439, 0.587, 0.705, 0.793, 0.859, 0.907, 0.942, 0.967, 0.984, 0.995, 0.999, 1.224, 1.514, 1.597, 1.517, 1.342, 1.144, 0.976, 0.867, 0.824, 0.836, 0.882, 0.94, 0.993, 1.029, 1.046, 1.046, 1.035, 1.02, 1.006, 0.996, 0.991, 0.99, 0.992, 0.996, 0.998, 1, 1.001, 1.001, 1),
-          --open 0.3s cubic-bezier(0.3, 1.3, 0.5, 1);
         position: sticky;
         top: 0;
         z-index: 9;
         box-sizing: border-box;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
         height: var(--bar-h);
-        /* the names start in line with the page, and end inside the pill */
-        padding-inline: calc(var(--side) + (var(--edge) - var(--room)) * (1 - var(--in)) + 7px * var(--in));
-        translate: 0 calc(var(--float) * var(--in) + var(--bounce) * 9px);
-        font-size: clamp(1.35rem, 2.15vw, 1.9rem);
-        color: var(--ink);
-        pointer-events: none;
-      }
-
-      .tabbar > * {
-        pointer-events: auto;
-      }
-
-      /* the shape itself, behind the names */
-      .tabbar::before {
-        content: "";
-        position: absolute;
-        z-index: -1;
-        inset: calc(var(--bounce) * -3px) var(--side) calc(var(--bounce) * -3px - var(--open) * var(--list, 0px));
-        border-radius: calc(var(--in) * var(--bar-h) / 2);
-        background: rgb(255 255 255 / calc(0.9 + 0.07 * var(--open)));
-        -webkit-backdrop-filter: blur(18px) saturate(1.5);
-        backdrop-filter: blur(18px) saturate(1.5);
-        box-shadow:
-          0 0 0 1px rgb(0 0 0 / 0.12),
-          0 8px 28px rgb(0 0 0 / calc(0.22 * var(--in)));
-        pointer-events: auto;
-      }
-
-      .tabs {
-        display: flex;
-        align-items: center;
       }
 
       .tab,
@@ -2181,28 +2072,18 @@
         cursor: pointer;
       }
 
-      .tab {
+      .tab,
+      .theme-toggle {
         flex: none;
         display: flex;
         align-items: center;
-        height: 50px;
-        padding-inline: var(--room);
-        border-radius: 25px;
-        transition: background-color 0.2s ease, color 0.2s ease;
       }
 
-      .tab-index,
-      .tab-dot {
+      .tab-dot,
+      .now,
+      .menu,
+      .console {
         display: none;
-      }
-
-      .tab:hover:not([aria-selected="true"]) {
-        background: rgb(0 0 0 / 0.07);
-      }
-
-      .tab[aria-selected="true"] {
-        background: var(--ink);
-        color: var(--paper);
       }
 
       .tab:focus-visible,
@@ -2212,19 +2093,8 @@
         outline-offset: 2px;
       }
 
-      /* the theme switch: a half-filled disc, with its name beside it until the
-         pill closes up */
-      .theme-toggle {
-        flex: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 50px;
-        height: 50px;
-        border-radius: 25px;
-        transition: color 0.2s ease;
-      }
-
+      /* the theme switch: a half-filled disc, with its name beside it where
+         there's room */
       .theme-toggle:hover {
         color: var(--red);
       }
@@ -2238,75 +2108,228 @@
         background: linear-gradient(90deg, currentColor 50%, transparent 50%);
       }
 
-      .theme-toggle-word {
-        overflow: hidden;
-        max-width: calc((1 - var(--in)) * 9em);
-        opacity: calc(1 - var(--in) * 2);
+      /* ---- light: at the top of the page it runs edge to edge. Scroll, and its
+         sides come in around the tabs and settle as a floating pill.
+
+         No script: a scroll timeline on <html> flips --stuck from 0 to 1, once,
+         and the bar answers on its own clock. Everything that moves shares one
+         spring, so the sides, the corners and the names stay in step:
+
+           a wide screen  bounce 0.3, 0.5s: 5% past the mark, then home
+           a phone        bounce 0.45, 0.45s: 13% past a much shorter trip
+
+         The bar is laid out as the pill. The names only slide, by translate, so
+         they are never laid out again on the way.
+
+         A browser without scroll timelines always shows the pill. */
+
+      @property --stuck {
+        syntax: "<integer>";
+        inherits: true;
+        initial-value: 0;
+      }
+
+      @keyframes stuck {
+        from {
+          --stuck: 0;
+        }
+        to {
+          --stuck: 1;
+        }
+      }
+
+      :root {
+        --bar-h: 64px;
+        --float: 12px;
+        --spring: linear(0, 0.0176, 0.0639, 0.1306, 0.2105, 0.2976, 0.3875, 0.4763, 0.5614, 0.6407, 0.7131, 0.7777, 0.8343, 0.8828, 0.9236, 0.9572, 0.9841, 1.0051, 1.0209, 1.0322, 1.0396, 1.044, 1.0458, 1.0457, 1.044, 1.0413, 1.0378, 1.0339, 1.0298, 1.0257, 1.0217, 1.018, 1.0145, 1.0114, 1.0086, 1.0062, 1.0042, 1.0026, 1.0012, 1.0001, 0.9993, 0.9987, 0.9983, 0.998, 0.9979, 0.9979, 0.9979, 0.998, 1);
+        --spring-time: 0.75s;
+        scroll-padding-top: calc(var(--bar-h) + var(--float) * 2);
+      }
+
+      @supports (animation-timeline: scroll()) {
+        html:not([data-theme="hacker"]) {
+          animation: stuck linear both;
+          animation-timeline: scroll(root);
+          animation-range: 24px 25px;
+        }
+      }
+
+      @supports not (animation-timeline: scroll()) {
+        html:not([data-theme="hacker"]) {
+          --stuck: 1;
+        }
+      }
+
+      html:not([data-theme="hacker"]) .tabbar {
+        --room: 18px;
+        /* the seven names' widths, added up */
+        --names: 21.7em;
+        --pill: calc(var(--names) + 14 * var(--room) + 78px);
+        /* how far each side travels, and where the page's own margin is */
+        --trip: max(0px, (100cqw - var(--pill)) / 2);
+        --edge: max(22px, 5vw, (100cqw - 1320px) / 2);
+        --up: calc(1 - var(--stuck));
+        container-type: inline-size;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: clamp(1.35rem, 2.15vw, 1.9rem);
+        color: var(--ink);
+        pointer-events: none;
+        translate: 0 calc(var(--float) * var(--stuck));
+        transition: translate var(--spring-time) var(--spring);
+      }
+
+      html:not([data-theme="hacker"]) .tabbar > * {
+        pointer-events: auto;
+      }
+
+      /* the shape itself, behind the names */
+      html:not([data-theme="hacker"]) .tabbar::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        top: 0;
+        bottom: 0;
+        left: calc(var(--trip) * var(--stuck));
+        right: calc(var(--trip) * var(--stuck));
+        border-radius: calc(var(--bar-h) / 2 * var(--stuck));
+        background: rgb(255 255 255 / 0.92);
+        -webkit-backdrop-filter: blur(12px) saturate(1.5);
+        backdrop-filter: blur(12px) saturate(1.5);
+        box-shadow:
+          0 0 0 1px rgb(0 0 0 / 0.12),
+          0 8px 28px rgb(0 0 0 / calc(0.22 * var(--stuck)));
+        pointer-events: auto;
+        transition:
+          left var(--spring-time) var(--spring),
+          right var(--spring-time) var(--spring),
+          border-radius var(--spring-time) var(--spring),
+          bottom 0.4s cubic-bezier(0.32, 0.72, 0, 1),
+          box-shadow 0.3s ease;
+      }
+
+      html:not([data-theme="hacker"]) .tabs {
+        display: flex;
+        align-items: center;
+        margin-left: calc(var(--trip) + 7px);
+        translate: calc((var(--edge) - var(--room) - var(--trip) - 7px) * var(--up));
+        transition: translate var(--spring-time) var(--spring);
+      }
+
+      html:not([data-theme="hacker"]) .tab {
+        height: 50px;
+        padding-inline: var(--room);
+        border-radius: 25px;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+
+      .tab-index {
+        display: none;
+      }
+
+      html:not([data-theme="hacker"]) .tab:hover:not([aria-selected="true"]) {
+        background: rgb(0 0 0 / 0.07);
+      }
+
+      html:not([data-theme="hacker"]) .tab[aria-selected="true"] {
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      html:not([data-theme="hacker"]) .theme-toggle {
+        --word: 3.05em;
+        position: relative;
+        justify-content: center;
+        width: 50px;
+        height: 50px;
+        margin-right: calc(var(--trip) + 7px);
+        border-radius: 25px;
+        translate: calc((var(--trip) + 19px - var(--edge) - var(--word) - 10px) * var(--up));
+        transition: color 0.2s ease, translate var(--spring-time) var(--spring);
+      }
+
+      /* its name fades before the pill closes up */
+      html:not([data-theme="hacker"]) .theme-toggle-word {
+        position: absolute;
+        left: calc(100% - 2px);
         font-size: 0.8em;
+        opacity: var(--up);
+        visibility: hidden;
+        transition: opacity 0.15s ease, visibility 0.15s;
       }
 
-      .theme-toggle-word > * {
-        padding-left: 10px;
-      }
-
-      .now,
-      .menu {
-        display: none;
-      }
-
-      .console {
-        display: none;
+      @supports (animation-timeline: scroll()) {
+        html:not([data-theme="hacker"]) .theme-toggle-word {
+          visibility: visible;
+          pointer-events: none;
+        }
       }
 
       @media (max-width: 1100px) {
-        .tabbar {
+        html:not([data-theme="hacker"]) .tabbar {
           --room: clamp(7px, 1.1vw, 12px);
         }
 
-        .theme-toggle-word {
+        html:not([data-theme="hacker"]) .theme-toggle {
+          translate: calc((var(--trip) + 19px - var(--edge)) * var(--up));
+        }
+
+        html:not([data-theme="hacker"]) .theme-toggle-word {
           display: none;
         }
       }
 
-      /* ---- a phone: the open tab's name, the switch and a menu of all seven */
+      /* ---- light, on a phone: the open tab's name, the switch and a menu of all
+         seven */
 
       @media (max-width: 760px) {
         :root {
           --bar-h: 58px;
           --float: 10px;
+          --spring: linear(0, 0.0239, 0.0873, 0.1784, 0.287, 0.4042, 0.5227, 0.6368, 0.7422, 0.836, 0.9166, 0.983, 1.0355, 1.0747, 1.1018, 1.1182, 1.1255, 1.1255, 1.1197, 1.1097, 1.0969, 1.0825, 1.0675, 1.0527, 1.0388, 1.0262, 1.0152, 1.006, 0.9985, 0.9927, 0.9886, 0.9859, 0.9845, 0.984, 0.9845, 0.9855, 0.9869, 0.9887, 0.9906, 0.9925, 0.9943, 0.9959, 0.9974, 0.9987, 0.9998, 1.0006, 1.0012, 1.0016, 1.0019, 1.002, 1.002, 1.0019, 1);
+          --spring-time: 0.85s;
         }
 
-        .tabbar {
-          --pill: calc(100% - 24px);
+        html:not([data-theme="hacker"]) .tabbar {
+          --trip: 16px;
           --row: 48px;
           --rows: 7;
           --list: calc(var(--row) * var(--rows) + 8px);
           font-size: 1.75rem;
-          padding-inline: calc(var(--side) + var(--edge) * (1 - var(--in)) + 20px * var(--in)) calc(var(--side) + (var(--edge) - 4px) * (1 - var(--in)) + 6px * var(--in));
+          padding-inline: 36px 22px;
         }
 
-        .tabbar::before {
-          border-radius: calc(var(--in) * var(--bar-h) / 2) calc(var(--in) * var(--bar-h) / 2) calc(max(var(--in), var(--open)) * var(--bar-h) / 2) calc(max(var(--in), var(--open)) * var(--bar-h) / 2);
+        html:not([data-theme="hacker"]) .open::before {
+          bottom: calc(var(--list) * -1);
+          border-bottom-left-radius: calc(var(--bar-h) / 2);
+          border-bottom-right-radius: calc(var(--bar-h) / 2);
+          background: rgb(255 255 255 / 0.97);
           box-shadow:
             0 0 0 1px rgb(0 0 0 / 0.12),
-            0 8px 28px rgb(0 0 0 / calc(0.22 * max(var(--in), var(--open))));
+            0 8px 28px rgb(0 0 0 / 0.22);
         }
 
-        .tabbar.open {
-          --open: 1;
-        }
-
-        .now {
+        html:not([data-theme="hacker"]) .now {
           display: flex;
           align-items: center;
           align-self: stretch;
           flex: 1 1 0;
-          font-size: min(1em, 7.2vw);
+          font-size: min(1em, 7vw);
           white-space: nowrap;
           cursor: pointer;
+          translate: calc((var(--edge) - 36px) * var(--up));
+          transition: translate var(--spring-time) var(--spring);
         }
 
-        .menu {
+        html:not([data-theme="hacker"]) .theme-toggle,
+        html:not([data-theme="hacker"]) .menu {
+          margin-right: 0;
+          translate: calc((26px - var(--edge)) * var(--up));
+          transition: color 0.2s ease, translate var(--spring-time) var(--spring);
+        }
+
+        html:not([data-theme="hacker"]) .menu {
           flex: none;
           display: flex;
           align-items: center;
@@ -2334,45 +2357,58 @@
           inset: 0 0 auto;
           height: 2px;
           background: currentColor;
-          translate: 0 calc(var(--open) * 4px);
-          rotate: calc(var(--open) * 45deg);
+          transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
         }
 
         .menu i::after {
           inset: auto 0 0;
-          translate: 0 calc(var(--open) * -4px);
-          rotate: calc(var(--open) * -45deg);
         }
 
-        .tabs {
+        .open .menu i::before {
+          transform: translateY(4px) rotate(45deg);
+        }
+
+        .open .menu i::after {
+          transform: translateY(-4px) rotate(-45deg);
+        }
+
+        html:not([data-theme="hacker"]) .tabs {
           position: absolute;
           top: var(--bar-h);
-          inset-inline: calc(var(--side) + 6px);
+          inset-inline: calc(6px + 16px * var(--stuck));
+          margin: 0;
           display: grid;
           visibility: hidden;
-          opacity: var(--open);
-          clip-path: inset(0 0 calc((1 - var(--open)) * 100%) round 24px);
-          transition: visibility 0.3s;
+          opacity: 0;
+          clip-path: inset(0 0 100% round 24px);
+          translate: none;
+          transition:
+            opacity 0.2s ease,
+            clip-path 0.4s cubic-bezier(0.32, 0.72, 0, 1),
+            visibility 0.3s,
+            inset var(--spring-time) var(--spring);
         }
 
-        .open .tabs {
+        html:not([data-theme="hacker"]) .open .tabs {
           visibility: visible;
+          opacity: 1;
+          clip-path: inset(0 0 0 round 24px);
         }
 
-        .tab {
+        html:not([data-theme="hacker"]) .tab {
           height: var(--row);
-          padding-inline: calc(14px * var(--in) + (var(--edge) - 6px) * (1 - var(--in)));
+          padding-inline: calc(14px * var(--stuck) + (var(--edge) - 6px) * var(--up));
           border-radius: 24px;
         }
       }
 
       /* a phone on its side, too short for seven rows */
       @media (max-width: 760px) and (max-height: 470px) {
-        .tabbar {
+        html:not([data-theme="hacker"]) .tabbar {
           --rows: 4;
         }
 
-        .tabs {
+        html:not([data-theme="hacker"]) .tabs {
           grid-template: repeat(4, auto) / 1fr 1fr;
           grid-auto-flow: column;
         }
@@ -2380,7 +2416,7 @@
 
       /* a very narrow window: the menu is its two lines alone */
       @media (max-width: 350px) {
-        .menu {
+        html:not([data-theme="hacker"]) .menu {
           padding: 0 14px;
         }
 
@@ -2390,22 +2426,40 @@
         }
       }
 
-      /* ---- the terminal's: the same shape in phosphor */
+      /* ---- the terminal's: a status line, edge to edge, that stays put */
+
+      [data-theme="hacker"] {
+        --bar-h: 54px;
+        --float: 8px;
+      }
 
       [data-theme="hacker"] .tabbar {
-        --names: 32.5em;
-        --edge: var(--gutter);
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        padding-inline: calc(var(--gutter) - 14px) var(--gutter);
+        background: #0a2207;
+        border-bottom: 1px solid var(--dim);
         font-family: var(--mono);
         font-size: clamp(0.95rem, 1.35vw, 1.2rem);
         color: var(--phosphor);
         text-transform: lowercase;
       }
 
-      [data-theme="hacker"] .tabbar::before {
-        background: rgb(4 16 3 / calc(0.9 + 0.07 * var(--open)));
-        box-shadow:
-          0 0 0 1px rgb(56 168 36 / 0.45),
-          0 0 26px rgb(56 168 36 / calc(0.28 * var(--in)));
+      [data-theme="hacker"] .tabs {
+        display: flex;
+      }
+
+      [data-theme="hacker"] .tab {
+        padding-inline: 14px;
+      }
+
+      [data-theme="hacker"] .tab-index {
+        display: inline;
+      }
+
+      [data-theme="hacker"] .tab-index::after {
+        content: ":";
       }
 
       [data-theme="hacker"] .tab:hover:not([aria-selected="true"]) {
@@ -2413,20 +2467,76 @@
         color: var(--bright);
       }
 
-      [data-theme="hacker"] .tab[aria-selected="true"],
-      [data-theme="hacker"] .menu {
+      [data-theme="hacker"] .tab[aria-selected="true"] {
         background: var(--phosphor);
         color: #000;
         text-shadow: none;
       }
 
+      [data-theme="hacker"] .tab:focus-visible {
+        outline-offset: -2px;
+      }
+
       [data-theme="hacker"] .theme-toggle {
+        gap: 10px;
         color: var(--bright);
       }
 
       [data-theme="hacker"] .theme-toggle-dot {
         /* the other half filled: this side is the dark one */
         background: linear-gradient(270deg, currentColor 50%, transparent 50%);
+      }
+
+      @media (max-width: 1240px) {
+        [data-theme="hacker"] .tab-index {
+          display: none;
+        }
+      }
+
+      @media (max-width: 1000px) {
+        [data-theme="hacker"] .tab {
+          padding-inline: 1.1vw;
+        }
+
+        [data-theme="hacker"] .theme-toggle-word {
+          display: none;
+        }
+
+        [data-theme="hacker"] .theme-toggle {
+          min-width: 44px;
+          justify-content: flex-end;
+        }
+      }
+
+      /* two rows on a phone, so all seven stay in view */
+      @media (max-width: 760px) {
+        [data-theme="hacker"] {
+          --bar-h: 93px;
+        }
+
+        [data-theme="hacker"] .tabbar {
+          padding-inline: 8px;
+          font-size: clamp(0.74rem, 3.7vw, 1.15rem);
+        }
+
+        [data-theme="hacker"] .tabs {
+          flex: 1;
+          flex-wrap: wrap;
+        }
+
+        [data-theme="hacker"] .tab {
+          height: 46px;
+          padding-inline: clamp(5px, 1.6vw, 14px);
+        }
+
+        [data-theme="hacker"] .theme-toggle {
+          position: absolute;
+          right: 8px;
+          bottom: 0;
+          width: 56px;
+          height: 46px;
+          justify-content: center;
+        }
       }
 
       /* the prompt and the switch for the flicker sit under the bar, and
@@ -2465,27 +2575,13 @@
         }
       }
 
-      @media (max-width: 760px) {
-        [data-theme="hacker"] .tabbar {
-          font-size: 1.2rem;
-        }
-
-        [data-theme="hacker"] .now {
-          font-size: min(1em, 4.9vw);
-        }
-
-        [data-theme="hacker"] .menu {
-          font-size: 1rem;
-        }
-      }
-
       /* less motion: it still becomes a pill, in one step */
       @media (prefers-reduced-motion: reduce) {
         @supports (animation-timeline: scroll()) {
-          :root {
+          html:not([data-theme="hacker"]) {
             animation: stuck linear both !important;
             animation-timeline: scroll(root) !important;
-            animation-range: 16px 17px !important;
+            animation-range: 24px 25px !important;
           }
         }
       }
