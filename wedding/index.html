@@ -2508,34 +2508,69 @@
         }
       }
 
-      /* two rows on a phone, so all seven stay in view */
+      /* one row at every size. Where seven names don't fit, the row slides
+         sideways under the switch, and a > marks the side that has more */
       @media (max-width: 760px) {
-        [data-theme="hacker"] {
-          --bar-h: 93px;
-        }
-
         [data-theme="hacker"] .tabbar {
-          padding-inline: 8px;
+          padding-inline: 8px 0;
           font-size: clamp(0.74rem, 3.7vw, 1.15rem);
         }
 
         [data-theme="hacker"] .tabs {
-          flex: 1;
-          flex-wrap: wrap;
+          flex: 1 1 0;
+          min-width: 0;
+          overflow-x: auto;
+          overscroll-behavior-x: contain;
+          scrollbar-width: none;
+        }
+
+        [data-theme="hacker"] .tabs::-webkit-scrollbar {
+          display: none;
         }
 
         [data-theme="hacker"] .tab {
-          height: 46px;
-          padding-inline: clamp(5px, 1.6vw, 14px);
+          padding-inline: 10px;
+        }
+
+        [data-theme="hacker"] .tabbar::before,
+        [data-theme="hacker"] .tabbar::after {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          z-index: 1;
+          display: grid;
+          align-items: center;
+          width: 48px;
+          color: var(--bright);
+          pointer-events: none;
+          opacity: 0;
+        }
+
+        [data-theme="hacker"] .tabbar::before {
+          content: "<";
+          left: 0;
+          justify-items: start;
+          padding-left: 6px;
+          background: linear-gradient(90deg, #0a2207 45%, #0a220700);
+        }
+
+        [data-theme="hacker"] .tabbar::after {
+          content: ">";
+          right: 56px;
+          justify-items: end;
+          padding-right: 6px;
+          background: linear-gradient(270deg, #0a2207 45%, #0a220700);
+        }
+
+        [data-theme="hacker"] .more-before::before,
+        [data-theme="hacker"] .more-after::after {
+          opacity: 1;
         }
 
         [data-theme="hacker"] .theme-toggle {
-          position: absolute;
-          right: 8px;
-          bottom: 0;
           width: 56px;
-          height: 46px;
           justify-content: center;
+          border-left: 1px solid var(--dim);
         }
       }
 
@@ -3438,6 +3473,26 @@
           menu.setAttribute("aria-expanded", String(on));
         }
 
+        // dark mode's row of names slides sideways on a phone: keep the open
+        // one in view, and mark each side that has more
+        const row = document.getElementById("tabs");
+        const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+        function edges() {
+          const left = row.scrollWidth - row.clientWidth - row.scrollLeft;
+          bar.classList.toggle("more-before", row.scrollLeft > 2);
+          bar.classList.toggle("more-after", left > 2);
+        }
+
+        function reveal(tab, behavior) {
+          const left = tab.offsetLeft - row.offsetLeft;
+          row.scrollTo({ left: left - (row.clientWidth - tab.offsetWidth) / 2, behavior });
+          edges();
+        }
+
+        row.addEventListener("scroll", edges, { passive: true });
+        new ResizeObserver(() => reveal(tabs.find((t) => t.tabIndex === 0), "instant")).observe(row);
+
         function select(key, { focus = false, scroll = false } = {}) {
           if (key === "next") key = "drinks"; // an old link
           const target = tabs.find((t) => keyOf(t) === key) || tabs[0];
@@ -3457,6 +3512,8 @@
               .filter((el) => !el.matches(".tab-index, .tab-dot"))
               .map((el) => el.cloneNode(true))
           );
+
+          reveal(target, calm.matches ? "instant" : "smooth");
 
           if (focus) target.focus({ preventScroll: true });
           if (scroll) {

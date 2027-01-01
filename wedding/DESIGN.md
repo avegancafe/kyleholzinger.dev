@@ -106,7 +106,11 @@ Seven tabs and the theme switch: RSVP (which reads Home on every other tab), Wel
 
 ### In the terminal
 
-A plain status line, edge to edge, the open tab inverted. It never changes shape. On a phone it takes two rows, so all seven stay in view. The prompt sits under it and scrolls away.
+A plain status line, edge to edge, the open tab inverted. It never changes shape.
+
+- **One row, at every size.** No second level, no folding, no menu behind a button.
+- **Where seven names don't fit, the row slides sideways.** The open tab is brought to the middle, `<` and `>` mark the side that has more, and the theme switch stays put at the end.
+- **The prompt** sits under it and scrolls away.
 
 ## The ends of the page
 
