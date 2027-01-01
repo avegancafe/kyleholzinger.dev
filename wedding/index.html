@@ -1750,9 +1750,9 @@
         flex-wrap: wrap;
         align-items: baseline;
         gap: 0 8px;
-        padding: 10px var(--gutter) 6px;
+        padding: 12px var(--gutter) 8px;
         font-family: var(--mono);
-        font-size: 0.85rem;
+        font-size: 1rem;
       }
 
       .prompt-ps1 {
@@ -1799,7 +1799,7 @@
          inverted, and a count of days at the far end */
       [data-theme="hacker"] .tabs {
         background: var(--rule);
-        padding-inline: calc(var(--gutter) - 10px);
+        padding-inline: calc(var(--gutter) - 14px);
       }
 
       [data-theme="hacker"] .tab {
@@ -1807,7 +1807,8 @@
         background: none;
         color: var(--phosphor);
         border: 0;
-        padding: 6px 10px;
+        padding: 11px 14px;
+        font-size: clamp(1rem, 1.45vw, 1.2rem);
         text-transform: lowercase;
         letter-spacing: 0;
         transition: none;
@@ -1836,7 +1837,8 @@
       .tab-status {
         margin-left: auto;
         align-self: center;
-        padding: 0 10px;
+        padding: 0 14px;
+        font-size: clamp(0.85rem, 1.2vw, 1rem);
         color: var(--bright);
         white-space: nowrap;
       }
@@ -2098,6 +2100,19 @@
         }
       }
 
+      /* the tabs come first: the numbers and the count go when there's no room */
+      @media (max-width: 960px) {
+        [data-theme="hacker"] .tab-status {
+          display: none !important;
+        }
+      }
+
+      @media (max-width: 760px) {
+        [data-theme="hacker"] .tab-index {
+          display: none;
+        }
+      }
+
       @media (max-width: 560px) {
         /* the prompt scrolls away and the row of tabs is what sticks, so the
            bar stays slim */
@@ -2115,12 +2130,8 @@
 
         [data-theme="hacker"] .tabs {
           justify-content: space-between;
-          padding-inline: 12px;
+          padding-inline: 8px;
           background: var(--rule);
-        }
-
-        [data-theme="hacker"] .tab-status {
-          display: none !important;
         }
 
         [data-theme="hacker"] section > h2::before,
@@ -2138,13 +2149,9 @@
         }
 
         [data-theme="hacker"] .tab {
-          padding: 10px 6px;
-          font-size: clamp(0.66rem, 3.1vw, 0.85rem);
+          padding: 15px 4px;
+          font-size: clamp(0.72rem, 3.7vw, 1.2rem);
           letter-spacing: -0.02em;
-        }
-
-        [data-theme="hacker"] .tab-index {
-          display: none;
         }
       }
 
