@@ -1014,10 +1014,11 @@
       /* a wide screen: the picture beside the names */
       @media (min-aspect-ratio: 1/1) {
         :where(:root:not([data-theme="hacker"])) .welcome {
-          --hail: min(6.8cqw, 92px, var(--room) * 0.135);
+          --hail: min(6.8cqw, 104px, var(--room) * 0.135);
           --top: calc(var(--hail) * 2);
-          --tall: min(var(--room) - var(--top) - clamp(18px, var(--room) * 0.06, 56px), var(--wide) * 0.45);
-          --portrait: calc(var(--tall) * 1.2);
+          --tall: min(var(--room) - var(--top) - clamp(18px, var(--room) * 0.06, 56px), var(--wide) * 0.6);
+          /* 6 to 5, and up to 4 to 5 when the window is tall */
+          --portrait: min(var(--tall) * 1.2, var(--wide) * 0.5);
           --beside: calc(var(--wide) - var(--portrait) - var(--gap));
           --names: min(var(--beside) / 3.42, (var(--tall) - var(--hail) * 1.2) * 0.62);
           display: grid;
