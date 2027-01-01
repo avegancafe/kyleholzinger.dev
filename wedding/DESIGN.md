@@ -23,7 +23,7 @@ Four ideas carry it:
 |---|---|---|
 | Paper | `#FFFFFF` | the ground, everywhere |
 | Ink | `#000000` | all capitals and all reading text |
-| Marker | `#BF1E2D` | the script. Otherwise only the star on the open tab (on a phone, the tab itself), the easter egg, hover and focus |
+| Marker | `#BF1E2D` | the script. Otherwise only the star on the map, the easter egg, hover and focus |
 
 There are no greys. Less important text is smaller, not paler. The red is read from the artwork.
 
@@ -40,14 +40,14 @@ The page is personal, so the free versions of Signature December and Camiro are 
 
 - **The real words stay in the page.** Each phrase is a `.vh` span with the text, then a `.hand` or `.caps` span with the drawn words.
 - **Script and large capitals** are one SVG file per word in `/assets/wedding/lettering/`. The font has dry-brush lines inside its strokes; they are filled in, because at phone size they look like cracks. Script is 3.4em tall, with the baseline 1.9em from the top, 0.8em before the word and 1em after it. Capitals are 1em tall, with the baseline 0.76em from the top.
-- **Small capitals** (`.caps.small`) are shapes inside the page: one path per word in the `<svg class="words">` at the end of the file, placed with `<use>`. They take the color of the text around them, which is how the open tab turns red on a phone.
+- **Small capitals** (`.caps.small`) are shapes inside the page: one path per word in the `<svg class="words">` at the end of the file, placed with `<use>`. They take the color of the text around them, which is how the open tab turns white on black.
 - **Changing a phrase:** reuse the words that exist, in any order. A new word has to be drawn from the font, on someone's own computer.
 - **The terminal look** keeps plain text, so a label that changes has to change in both its `.paper` and its `.hack` span.
 
 - **Script:** a stroke of 0.03em closes the brush lines to marker weight. Letters sit tight (-0.055em). The capitals and tails reach about 0.8em above the text box and 1.2em below it, so the script needs large margins.
 - **Capitals:** always upper case, no letterspacing, lines close together (0.8 to 1.12). Camiro is narrow and light, so it is set larger than Viaoda Libre would be.
 - **Scale:** in the artwork the script stands about 4.5 times as tall as the capitals beside it. Keep the jump big. Nothing sits halfway between the two.
-- **Star:** Camiro draws a four-point star inside every O and Q. Don't add another. The same star, in red, marks the open tab.
+- **Star:** Camiro draws a four-point star inside every O and Q. Don't add another.
 
 | Step | Size on a 1440 px screen | On a phone |
 |---|---|---|
@@ -56,7 +56,7 @@ The page is personal, so the free versions of Signature December and Camiro are 
 | Script, section | 72 px | 35 px |
 | Heading | 91 px | 53 px |
 | Detail | 49 px | 40 px |
-| Tab | 35 px | 20 px |
+| Tab | 30 px | 28 px, in the menu |
 | Label, caption | 23 to 24 px | 20 to 23 px |
 | Reading | 20 px | 18 px |
 
@@ -88,9 +88,20 @@ Measured on the artwork as a share of its width, then used as the page's own pro
 - Nothing else goes here: no button, no sentence.
 - The terminal look has the same four things in the same places, and the same information on every tab.
 
+## The bar
+
+Seven tabs and the dark mode button, in both looks: RSVP (which reads Home on every other tab), Welcome Drinks, The Big Day, Travel, Q&A, Registry, About Us.
+
+- **At the top of a page it runs edge to edge. Scroll, and its sides come in and snap shut around the tabs as a floating pill.** It's the one thing on the page that floats, so it's the one thing with round ends, a shadow and a frosted ground.
+- **No script moves it.** A CSS scroll timeline flips `--stuck` after 16px, and two springs answer: `--in` makes the trip, `--snap` makes the same trip and overshoots. Their difference is the bounce, in pixels, so it's the same size on every screen.
+- **Where scroll timelines don't exist** the bar is always the pill. Where a visitor asks for less motion it changes in one step.
+- **On a phone** (760px and under) the bar shows the open tab's name, the switch and a menu that opens all seven.
+- **The pill's width is set by hand** in `--names`, the seven names' widths added up. A new or renamed tab has to change it, in both looks.
+- **The open tab** is white on a black pill of its own, and black on green in the terminal look.
+
 ## The ends of the page
 
-- **The top has only the tabs and the dark mode button.** On a phone the button scrolls away and the tabs stay.
+- **The top has only the bar.** In the terminal look the prompt sits under it and scrolls away.
 - **The bottom line says who, where, since when and when,** with the days to go at the far right, counted by the date in New York. The number is a drawing like every other word: one file per day in `lettering/days/`.
 
 ## The schedule and the map
@@ -122,6 +133,6 @@ Two phrases are kept on one line: "Oh hello there" and "are getting married". If
 
 - Set a detail (a time, a place, an address) in the script.
 - Use the script twice in one view, or at a small size.
-- Add borders, rounded corners, shadows or a tinted panel.
+- Add borders, rounded corners, shadows or a tinted panel. The bar is the one exception.
 - Rebuild either printed piece on the page.
 - Use the character drawings from the terminal look.
