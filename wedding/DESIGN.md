@@ -88,6 +88,16 @@ Measured on the artwork as a share of its width, then used as the page's own pro
 - Nothing else goes here: no button, no sentence.
 - The terminal look has the same four things in the same places, and the same information on every tab.
 
+## The ends of the page
+
+- **The top has only the tabs and the dark mode button.** On a phone the button scrolls away and the tabs stay.
+- **The bottom line says who, where, since when and when,** with the days to go at the far right, counted by the date in New York. The number is a drawing like every other word: one file per day in `lettering/days/`.
+
+## The schedule and the map
+
+- The schedule is a list, one thing under the other: the time at two thirds of the size of what happens. The 3 in Camiro has a flat top and looks like a 5 when it is small, so never set a time smaller than this.
+- The map is an inline drawing, printed like the photographs: white streets on black and one red star. The streets are the city's own center lines (NYC Open Data, Street Centerline), which need no credit line. It shows about three blocks around 29 Norman Ave, and the G stop.
+
 ## Pictures
 
 - **They load in three steps:** a 16px blur in the page, a 120px copy, then the picture at 480, 800 or full width as AVIF, with JPEG behind it. Once the first screen is in, the page fetches every tab's pictures, for both looks, so a tab never waits. A new photo needs all of these, and no location data in the files.
