@@ -1192,14 +1192,17 @@
         position: relative;
         z-index: 1;
         width: fit-content;
-        font-size: clamp(2.6rem, 5vw, 5rem);
+        font-size: clamp(2.6rem, 5vw, 4.6rem);
+        /* one line: a second one would run into the first */
+        white-space: nowrap;
         margin: 0 0 1.25em;
         padding-top: 0.85em;
         letter-spacing: -0.055em;
       }
 
       :where(:root:not([data-theme="hacker"])) .pictured > h2 {
-        margin: 0 0 -0.34em clamp(24px, 8vw, 130px);
+        /* the longest phrase is 16.1em; it moves left when that needs the room */
+        margin: 0 0 -0.34em clamp(0px, 100% - 16.2em, min(8vw, 130px));
       }
 
       :where(:root:not([data-theme="hacker"])) .pictured > .photo {
@@ -1434,6 +1437,7 @@
         :where(:root:not([data-theme="hacker"])) .lead > h2 {
           margin-left: 0.3em;
           font-size: 9vw;
+          white-space: normal;
           /* wraps to two lines: open enough that one line's tails clear the
              next line's letters. The taller box needs smaller margins. */
           line-height: 1.95;
