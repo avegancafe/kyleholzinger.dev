@@ -2426,7 +2426,8 @@
         }
       }
 
-      /* ---- the terminal's: a status line, edge to edge, that stays put */
+      /* ---- the terminal's: one black row, edge to edge, that stays put.
+         A thick line sits under the open tab and steps along to the next */
 
       [data-theme="hacker"] {
         --bar-h: 54px;
@@ -2438,8 +2439,8 @@
         align-items: stretch;
         justify-content: space-between;
         padding-inline: calc(var(--gutter) - 14px) var(--gutter);
-        background: #0a2207;
-        border-bottom: 1px solid var(--dim);
+        background: #000;
+        border-bottom: 2px solid var(--phosphor);
         font-family: var(--mono);
         font-size: clamp(0.95rem, 1.35vw, 1.2rem);
         color: var(--phosphor);
@@ -2447,19 +2448,27 @@
       }
 
       [data-theme="hacker"] .tabs {
+        position: relative;
         display: flex;
+        margin-bottom: -2px;
+      }
+
+      /* the script says where the open tab is, and how wide */
+      [data-theme="hacker"] .tabs::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: var(--tab-w, 0);
+        height: 6px;
+        background: var(--bright);
+        translate: var(--tab-x, 0);
+        transition: translate 0.2s steps(5), width 0.2s steps(5);
+        pointer-events: none;
       }
 
       [data-theme="hacker"] .tab {
         padding-inline: 14px;
-      }
-
-      [data-theme="hacker"] .tab-index {
-        display: inline;
-      }
-
-      [data-theme="hacker"] .tab-index::after {
-        content: ":";
       }
 
       /* a finger leaves no hover behind */
@@ -2471,9 +2480,7 @@
       }
 
       [data-theme="hacker"] .tab[aria-selected="true"] {
-        background: var(--phosphor);
-        color: #000;
-        text-shadow: none;
+        color: var(--bright);
       }
 
       [data-theme="hacker"] .tab:focus-visible {
@@ -2488,12 +2495,6 @@
       [data-theme="hacker"] .theme-toggle-dot {
         /* the other half filled: this side is the dark one */
         background: linear-gradient(270deg, currentColor 50%, transparent 50%);
-      }
-
-      @media (max-width: 1240px) {
-        [data-theme="hacker"] .tab-index {
-          display: none;
-        }
       }
 
       @media (max-width: 1000px) {
@@ -2554,7 +2555,7 @@
           left: 0;
           justify-items: start;
           padding-left: 6px;
-          background: linear-gradient(90deg, #0a2207 45%, #0a220700);
+          background: linear-gradient(90deg, #000 45%, #0000);
         }
 
         [data-theme="hacker"] .tabbar::after {
@@ -2562,7 +2563,7 @@
           right: 56px;
           justify-items: end;
           padding-right: 6px;
-          background: linear-gradient(270deg, #0a2207 45%, #0a220700);
+          background: linear-gradient(270deg, #000 45%, #0000);
         }
 
         [data-theme="hacker"] .more-before::before,
@@ -2627,6 +2628,10 @@
       @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
+        }
+
+        [data-theme="hacker"] .tabs::after {
+          transition: none;
         }
 
         [data-theme="hacker"] .cursor::after {
@@ -3488,13 +3493,22 @@
         }
 
         function reveal(tab, behavior) {
-          const left = tab.offsetLeft - row.offsetLeft;
-          row.scrollTo({ left: left - (row.clientWidth - tab.offsetWidth) / 2, behavior });
+          row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior });
           edges();
         }
 
+        // the line under the open tab
+        function underline(tab) {
+          row.style.setProperty("--tab-x", tab.offsetLeft + "px");
+          row.style.setProperty("--tab-w", tab.offsetWidth + "px");
+        }
+
+        const openTab = () => tabs.find((t) => t.tabIndex === 0);
         row.addEventListener("scroll", edges, { passive: true });
-        new ResizeObserver(() => reveal(tabs.find((t) => t.tabIndex === 0), "instant")).observe(row);
+        new ResizeObserver(() => reveal(openTab(), "instant")).observe(row);
+        // the names change width with the theme, and when the typeface lands
+        const widths = new ResizeObserver(() => underline(openTab()));
+        tabs.forEach((tab) => widths.observe(tab, { box: "border-box" }));
 
         function select(key, { focus = false, scroll = false } = {}) {
           if (key === "next") key = "drinks"; // an old link
@@ -3516,6 +3530,7 @@
               .map((el) => el.cloneNode(true))
           );
 
+          underline(target);
           reveal(target, calm.matches ? "instant" : "smooth");
 
           if (focus) target.focus({ preventScroll: true });
