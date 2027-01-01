@@ -2462,9 +2462,12 @@
         content: ":";
       }
 
-      [data-theme="hacker"] .tab:hover:not([aria-selected="true"]) {
-        background: var(--rule);
-        color: var(--bright);
+      /* a finger leaves no hover behind */
+      @media (hover: hover) {
+        [data-theme="hacker"] .tab:hover:not([aria-selected="true"]) {
+          background: var(--rule);
+          color: var(--bright);
+        }
       }
 
       [data-theme="hacker"] .tab[aria-selected="true"] {
