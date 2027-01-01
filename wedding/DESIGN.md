@@ -79,6 +79,15 @@ Measured on the artwork as a share of its width, then used as the page's own pro
 - **The script gets air.** Keep clear space above and below it, so its tall letters and tails never touch the tabs, the names or the sentence under it. It may cross a picture, never other text.
 - **On a phone, the top line shows only the names, the date and the light or dark button**, in one row. The place and "together since 2022" are told again further down.
 
+## The welcome
+
+"Oh hello there", the photograph, the names and "are getting married" fit on one screen under the tabs, on any screen, without scrolling. Only the first tab has it; every other tab opens straight on its information.
+
+- On a wide screen the names stand beside the photograph, on its bottom line. On a tall one everything stacks.
+- The words are sized by the width or the height, whichever is less. The photograph gets what they leave, and is cropped from the top.
+- Nothing else goes here: no button, no sentence.
+- The terminal look has the same four things in the same places, and the same information on every tab.
+
 ## Pictures
 
 - **They load in three steps:** a 16px blur in the page, a 120px copy, then the picture at 480, 800 or full width as AVIF, with JPEG behind it. Once the first screen is in, the page fetches every tab's pictures, for both looks, so a tab never waits. A new photo needs all of these, and no location data in the files.
@@ -86,7 +95,7 @@ Measured on the artwork as a share of its width, then used as the page's own pro
 - **Black and white** for the photo booth feel: the opening, and the pets as a set of same-size, nearly square frames set close together.
 - **Color** for the picture that opens The day, and for the album. Don't mix color and black and white inside a set.
 - **Leave light space at the top** of a picture that the script crosses, like sky or a pale wall. Red gets lost on brick or dark water.
-- **Not every section needs one.** The next day and Travel open with the script and space.
+- **Not every section needs one.** Welcome drinks and Travel open with the script and space.
 - **Captions run vertically** up the left edge, reading from the bottom. Keep them shorter than the picture is tall.
 
 ## Copy can change
