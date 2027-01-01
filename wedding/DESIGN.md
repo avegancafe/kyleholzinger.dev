@@ -31,21 +31,23 @@ There are no greys. Less important text is smaller, not paler. The red is read f
 
 | Voice | Font on the page | In the artwork | Use |
 |---|---|---|---|
-| Script | Signature December, as pictures | the same | one phrase per view |
-| Large capitals | Camiro, as pictures | the same | names, headings, details |
-| Small capitals | Viaoda Libre | Camiro | labels, captions, tabs, the top line |
+| Script | Signature December, as outlines | the same | one phrase per view |
+| Large capitals | Camiro, as outlines | the same | names, headings, details |
+| Small capitals | Camiro, as outlines | the same | labels, captions, tabs, the top line |
 | Reading | EB Garamond | none, the pieces have no sentences | sentences |
 
-The page is personal, so the free versions of Signature December and Camiro are used. Those don't cover loading the fonts from a web page or sharing the files, so **the font files must not be added to this public repo**. The lettering is drawn ahead of time instead: one picture per word, in `/assets/wedding/lettering/`.
+The page is personal, so the free versions of Signature December and Camiro are used. Those don't cover loading the fonts from a web page or sharing the files, so **the font files must not be added to this public repo**. The lettering is drawn ahead of time instead, as vector outlines of whole words, so it is sharp at any size. Never add a letter-by-letter set: that would be a font again.
 
-- **The real words stay in the page.** Each phrase is a `.vh` span with the text, then a `.hand` or `.caps` span with the pictures.
-- **Changing a phrase:** reuse the words that exist, in any order. A new word needs a new picture, made from the font on someone's own computer. Handwriting is a WebP 3.4em tall, with the baseline 1.9em from the top, 0.8em before the word and 1em after it. Capitals are SVG outlines 1em tall, with the baseline 0.76em from the top.
-- **Small text is never a picture**, so times, labels and tabs can be edited freely.
+- **The real words stay in the page.** Each phrase is a `.vh` span with the text, then a `.hand` or `.caps` span with the drawn words.
+- **Script and large capitals** are one SVG file per word in `/assets/wedding/lettering/`. Script is 3.4em tall, with the baseline 1.9em from the top, 0.8em before the word and 1em after it. Capitals are 1em tall, with the baseline 0.76em from the top.
+- **Small capitals** (`.caps.small`) are shapes inside the page: one path per word in the `<svg class="words">` at the end of the file, placed with `<use>`. They take the color of the text around them, which is how the open tab turns red on a phone.
+- **Changing a phrase:** reuse the words that exist, in any order. A new word has to be drawn from the font, on someone's own computer.
+- **The terminal look** keeps plain text, so a label that changes has to change in both its `.paper` and its `.hack` span.
 
 - **Script:** a stroke of 0.03em closes the brush lines to marker weight. Letters sit tight (-0.055em). The capitals and tails reach about 0.8em above the text box and 1.2em below it, so the script needs large margins.
 - **Capitals:** always upper case, no letterspacing, lines close together (0.8 to 1.12). Camiro is narrow and light, so it is set larger than Viaoda Libre would be.
 - **Scale:** in the artwork the script stands about 4.5 times as tall as the capitals beside it. Keep the jump big. Nothing sits halfway between the two.
-- **Star:** Camiro draws a four-point star inside every O and Q of the large capitals. Don't add another. The same star, in red, marks the open tab.
+- **Star:** Camiro draws a four-point star inside every O and Q. Don't add another. The same star, in red, marks the open tab.
 
 | Step | Size on a 1440 px screen | On a phone |
 |---|---|---|
@@ -54,7 +56,8 @@ The page is personal, so the free versions of Signature December and Camiro are 
 | Script, section | 72 px | 35 px |
 | Heading | 91 px | 53 px |
 | Detail | 49 px | 40 px |
-| Label, caption | 16 to 19 px | 15 to 18 px |
+| Tab | 35 px | 20 px |
+| Label, caption | 23 to 24 px | 20 to 23 px |
 | Reading | 20 px | 18 px |
 
 ## Spacing
@@ -76,7 +79,7 @@ Measured on the artwork as a share of its width, then used as the page's own pro
 
 ## Pictures
 
-- **They load in three steps:** a 16px blur in the page, a 120px copy, then the picture at 480, 800 or full width as AVIF, with JPEG behind it. A new photo needs all of these, and no location data in the files.
+- **They load in three steps:** a 16px blur in the page, a 120px copy, then the picture at 480, 800 or full width as AVIF, with JPEG behind it. Once the first screen is in, the page fetches every tab's pictures, for both looks, so a tab never waits. A new photo needs all of these, and no location data in the files.
 - **Photographs only.** The drawings made of characters belong to the terminal look. They never appear here.
 - **Black and white** for the photo booth feel: the opening, and the pets as a set of same-size, nearly square frames set close together.
 - **Color** for the picture that opens The day, and for the album. Don't mix color and black and white inside a set.
