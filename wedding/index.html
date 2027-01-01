@@ -768,6 +768,15 @@
       }
 
       @media (max-width: 560px) {
+        :where(:root:not([data-theme="hacker"])) .strip > span {
+          white-space: nowrap;
+        }
+
+        /* the place and the years are told again further down the page */
+        .roomy {
+          display: none;
+        }
+
         .plates {
           grid-template-columns: minmax(0, 1fr);
         }
@@ -998,10 +1007,10 @@
         gap: var(--gap);
         align-items: end;
         border: 0;
-        padding: calc(var(--hail) * 1.68) var(--margin) 0;
+        padding: calc(var(--hail) * 1.9) var(--margin) 0;
         --hail: clamp(2.6rem, 7.6vw, 7.5rem);
         /* 59% of the page, or less when the screen is too short for that */
-        --portrait: clamp(380px, min(53vw, (100svh - var(--hail) * 1.68 - 90px) * 1.2), 780px);
+        --portrait: clamp(380px, min(53vw, (100svh - var(--hail) * 1.9 - 90px) * 1.2), 780px);
       }
 
       :where(:root:not([data-theme="hacker"])) .doorway-plate {
@@ -1030,7 +1039,7 @@
 
       :where(:root:not([data-theme="hacker"])) .doorway-hail .macro {
         position: absolute;
-        top: calc(var(--hail) * 1.03);
+        top: calc(var(--hail) * 1.25);
         right: calc(var(--margin) + 0.06em);
         font-size: var(--hail);
         white-space: nowrap;
@@ -1087,7 +1096,7 @@
 
       :where(:root:not([data-theme="hacker"])) .masthead .script {
         width: fit-content;
-        margin: 0.5em 0.06em 1.2em auto;
+        margin: 0.66em 0.06em 1.35em auto;
         font-size: clamp(2.2rem, 5.4vw, 5.3rem);
         white-space: nowrap;
       }
@@ -1406,11 +1415,11 @@
           grid-template-columns: minmax(0, 1fr);
           gap: 18px;
           --hail: 8.2vw;
-          padding-top: calc(var(--hail) * 1.9);
+          padding-top: calc(var(--hail) * 2.85);
         }
 
         :where(:root:not([data-theme="hacker"])) .doorway-hail .macro {
-          top: calc(var(--hail) * 1.2);
+          top: calc(var(--hail) * 2.15);
         }
 
         :where(:root:not([data-theme="hacker"])) .doorway-plate {
@@ -1426,7 +1435,8 @@
         }
 
         :where(:root:not([data-theme="hacker"])) .masthead .script {
-          margin-top: 0.6em;
+          margin-top: 1.7em;
+          margin-bottom: 2.1em;
           font-size: 6.4vw;
         }
 
@@ -1441,7 +1451,7 @@
           /* wraps to two lines: open enough that one line's tails clear the
              next line's letters. The taller box needs smaller margins. */
           line-height: 1.95;
-          margin-bottom: 0.75em;
+          margin-bottom: 1em;
           padding-top: 0.35em;
           text-wrap: balance;
         }
@@ -1468,6 +1478,31 @@
       }
 
       @media (max-width: 560px) {
+        /* air at the top: two facts, the disc, and nothing else */
+        :where(:root:not([data-theme="hacker"])) .strip {
+          flex-wrap: nowrap;
+          gap: 16px;
+          padding-top: 28px;
+          font-size: min(1.45rem, 6.2vw);
+        }
+
+        :where(:root:not([data-theme="hacker"])) .tabs {
+          margin-top: 14px;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .doorway {
+          gap: 26px;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .masthead {
+          padding-block: 84px 72px;
+        }
+
+        :where(:root:not([data-theme="hacker"])) .facts,
+        :where(:root:not([data-theme="hacker"])) .roster {
+          row-gap: 46px;
+        }
+
         /* one row, so the bar that follows you down the page stays slim. The
            star has no room here; the open tab is the red one. */
         :where(:root:not([data-theme="hacker"])) .tabs {
@@ -2226,8 +2261,8 @@
           ></button
         ></span
       >
-      <span><span class="paper"><span class="vh">Brooklyn, NY</span><span class="caps small" aria-hidden="true"><svg viewBox="-15 0 1883.5 500" width="3.767em" height="1em"><use href="#w-brooklyn-c"/></svg><svg viewBox="-15 0 390.5 500" width="0.781em" height="1em"><use href="#w-ny"/></svg></span></span><span class="hack">Brooklyn, NY</span></span>
-      <span><span class="paper"><span class="vh">Together since 2022</span><span class="caps small" aria-hidden="true"><svg viewBox="-15 0 1829.5 500" width="3.659em" height="1em"><use href="#w-together"/></svg><svg viewBox="-15 0 996.5 500" width="1.993em" height="1em"><use href="#w-since"/></svg><svg viewBox="-15 0 860.5 500" width="1.721em" height="1em"><use href="#w-2022"/></svg></span></span><span class="hack">Together since 2022</span></span>
+      <span class="roomy"><span class="paper"><span class="vh">Brooklyn, NY</span><span class="caps small" aria-hidden="true"><svg viewBox="-15 0 1883.5 500" width="3.767em" height="1em"><use href="#w-brooklyn-c"/></svg><svg viewBox="-15 0 390.5 500" width="0.781em" height="1em"><use href="#w-ny"/></svg></span></span><span class="hack">Brooklyn, NY</span></span>
+      <span class="roomy"><span class="paper"><span class="vh">Together since 2022</span><span class="caps small" aria-hidden="true"><svg viewBox="-15 0 1829.5 500" width="3.659em" height="1em"><use href="#w-together"/></svg><svg viewBox="-15 0 996.5 500" width="1.993em" height="1em"><use href="#w-since"/></svg><svg viewBox="-15 0 860.5 500" width="1.721em" height="1em"><use href="#w-2022"/></svg></span></span><span class="hack">Together since 2022</span></span>
       <span class="red"><span class="paper"><span class="vh">Friday, July 9, 2027</span><span class="caps small" aria-hidden="true"><svg viewBox="-15 0 1083.5 500" width="2.167em" height="1em"><use href="#w-friday-c"/></svg><svg viewBox="-15 0 626.5 500" width="1.253em" height="1em"><use href="#w-july"/></svg><svg viewBox="-15 0 321.5 500" width="0.643em" height="1em"><use href="#w-9-c"/></svg><svg viewBox="-15 0 879 500" width="1.758em" height="1em"><use href="#w-2027"/></svg></span></span><span class="hack">Friday, July 9, 2027</span></span>
       <button class="stabilize" id="stabilize" type="button" aria-pressed="false">
         <span class="hack">[ stabilize ]</span>

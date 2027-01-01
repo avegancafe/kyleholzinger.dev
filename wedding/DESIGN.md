@@ -39,7 +39,7 @@ There are no greys. Less important text is smaller, not paler. The red is read f
 The page is personal, so the free versions of Signature December and Camiro are used. Those don't cover loading the fonts from a web page or sharing the files, so **the font files must not be added to this public repo**. The lettering is drawn ahead of time instead, as vector outlines of whole words, so it is sharp at any size. Never add a letter-by-letter set: that would be a font again.
 
 - **The real words stay in the page.** Each phrase is a `.vh` span with the text, then a `.hand` or `.caps` span with the drawn words.
-- **Script and large capitals** are one SVG file per word in `/assets/wedding/lettering/`. Script is 3.4em tall, with the baseline 1.9em from the top, 0.8em before the word and 1em after it. Capitals are 1em tall, with the baseline 0.76em from the top.
+- **Script and large capitals** are one SVG file per word in `/assets/wedding/lettering/`. The font has dry-brush lines inside its strokes; they are filled in, because at phone size they look like cracks. Script is 3.4em tall, with the baseline 1.9em from the top, 0.8em before the word and 1em after it. Capitals are 1em tall, with the baseline 0.76em from the top.
 - **Small capitals** (`.caps.small`) are shapes inside the page: one path per word in the `<svg class="words">` at the end of the file, placed with `<use>`. They take the color of the text around them, which is how the open tab turns red on a phone.
 - **Changing a phrase:** reuse the words that exist, in any order. A new word has to be drawn from the font, on someone's own computer.
 - **The terminal look** keeps plain text, so a label that changes has to change in both its `.paper` and its `.hack` span.
@@ -76,6 +76,8 @@ Measured on the artwork as a share of its width, then used as the page's own pro
 - Text beside a picture stands on the picture's **bottom** line.
 - Short closing lines hang from the **right** margin.
 - Labels sit tight above their value, with much more space around the pair. Closeness is what groups them.
+- **The script gets air.** Keep clear space above and below it, so its tall letters and tails never touch the tabs, the names or the sentence under it. It may cross a picture, never other text.
+- **On a phone, the top line shows only the names, the date and the light or dark button**, in one row. The place and "together since 2022" are told again further down.
 
 ## Pictures
 
