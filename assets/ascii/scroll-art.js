@@ -11,16 +11,20 @@
  *
  * Photos: every character is picked by how much ink it has, measured in the
  * page's own font, so more detail comes from smaller cells and not from a
- * special set of characters. Each cell has several characters of equal
- * weight, and scrolling swaps them: one full swap per TURN px of scroll. The
- * picture is as clear in motion as at rest.
+ * special set of characters. Scrolling swaps them: every character changes
+ * once per TURN px. The cells are only a few px wide, so a swap between
+ * characters of the same weight can't be seen. Each swap therefore also moves
+ * the cell a little lighter or darker (GRAIN), and now and then a lot (SPARK).
+ * The picture shimmers while it scrolls and holds the last frame at rest.
  */
 const BASE = new URL(".", import.meta.url).href;
 const FONT = '"Berkeley Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
-const TURN = 600;         // px of scroll in which every character changes once
-const SCENE_SPEED = 90;   // px of scroll that move a scene by one second
-const SCENE_STEP = 40;    // a scene redraws every this many px
+const TURN = 100;         // px of scroll in which every character changes once
+const SCENE_SPEED = 50;   // px of scroll that move a scene by one second
+const SCENE_STEP = 20;    // a scene redraws every this many px
 const LEVELS = 48;
+const GRAIN = 0.12;       // how far a swap moves a cell's grey, as a share of it all
+const SPARK = 0.05;       // the share of cells that jump about three times as far
 const HIGHLIGHT = "#90e874";  // one step above --bright, for the lightest greys
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -226,8 +230,10 @@ class ScrollArt extends HTMLElement {
           const now = Math.floor(at + start[i]);
           if (now === turn[i]) continue;
           turn[i] = now;
-          const set = tiles[level[i]];
-          if (!set) continue;
+          if (!tiles[level[i]]) continue;          // black stays black
+          const luck = hash(now, i), far = luck < SPARK ? 3 : 1;
+          const shift = (hash(i + 7, now) * 2 - 1) * GRAIN * far * (LEVELS - 1);
+          const set = tiles[Math.max(2, Math.min(LEVELS - 1, Math.round(level[i] + shift)))];
           const tile = set[(hash(i, now) * set.length) | 0];
           for (let r = 0, k = 0, o = y * cell.h * stride + x * cell.w; r < cell.h; r++, o += stride)
             for (let c = 0; c < cell.w; c++) pixels[o + c] = tile[k++];
@@ -256,7 +262,7 @@ class ScrollArt extends HTMLElement {
       // the colour behind, then a character on top in a lighter shade of it
       const lift = (n, m) => n + (255 - n) * m * 0.22;
       const set = blank ? [new Uint32Array(cell.w * cell.h)]
-        : near(v).map(({ mask }) => Uint32Array.from(mask, (m) => pixel(lift(r, m), lift(g, m), lift(b, m), v * 0.9)));
+        : near(v).map(({ mask }, j) => Uint32Array.from(mask, (m) => pixel(lift(r, m), lift(g, m), lift(b, m), v * (0.66 + j * 0.06))));
       looks.set(c + k, set);
       return set;
     };
@@ -271,7 +277,8 @@ class ScrollArt extends HTMLElement {
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           const i = y * cols + x, set = lookFor(T[y][x], C[y][x]);
-          if (was[i] === set) continue;
+          // a cell that the scene leaves alone still shimmers every fifth step
+          if (was[i] === set && (set.length < 2 || hash(at, i) > 0.2)) continue;
           was[i] = set;
           const tile = set[(hash(i, at) * set.length) | 0];
           for (let r = 0, k = 0, o = y * cell.h * stride + x * cell.w; r < cell.h; r++, o += stride)
