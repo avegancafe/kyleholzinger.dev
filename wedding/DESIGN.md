@@ -31,25 +31,30 @@ There are no greys. Less important text is smaller, not paler. The red is read f
 
 | Voice | Font on the page | In the artwork | Use |
 |---|---|---|---|
-| Script | WindSong, medium | Signature December | one phrase per view |
-| Capitals | Viaoda Libre | Camiro | names, headings, labels, details, captions, tabs |
+| Script | Signature December, as pictures | the same | one phrase per view |
+| Large capitals | Camiro, as pictures | the same | names, headings, details |
+| Small capitals | Viaoda Libre | Camiro | labels, captions, tabs, the top line |
 | Reading | EB Garamond | none, the pieces have no sentences | sentences |
 
-All three come from Google Fonts with open licenses. The script and the capitals are stand-ins, the closest matches found among about 100 candidates. The pieces themselves use Signature December and Camiro, which are free for personal use only and may not be shared as files, so they must not be added to this public repo. Camiro has the star drawn into its capital O. To switch, change `--script` and `--caps`.
+The page is personal, so the free versions of Signature December and Camiro are used. Those don't cover loading the fonts from a web page or sharing the files, so **the font files must not be added to this public repo**. The lettering is drawn ahead of time instead: one picture per word, in `/assets/wedding/lettering/`.
 
-- **Script:** a stroke of 0.028em thickens the font to marker weight. Letters sit slightly tight (-0.035em) and words slightly wide (+0.12em).
-- **Capitals:** always upper case, no letterspacing, lines close together (0.86 to 1.12).
+- **The real words stay in the page.** Each phrase is a `.vh` span with the text, then a `.hand` or `.caps` span with the pictures.
+- **Changing a phrase:** reuse the words that exist, in any order. A new word needs a new picture, made from the font on someone's own computer. Handwriting is a WebP 3.4em tall, with the baseline 1.9em from the top, 0.8em before the word and 1em after it. Capitals are SVG outlines 1em tall, with the baseline 0.76em from the top.
+- **Small text is never a picture**, so times, labels and tabs can be edited freely.
+
+- **Script:** a stroke of 0.03em closes the brush lines to marker weight. Letters sit tight (-0.055em). The capitals and tails reach about 0.8em above the text box and 1.2em below it, so the script needs large margins.
+- **Capitals:** always upper case, no letterspacing, lines close together (0.8 to 1.12). Camiro is narrow and light, so it is set larger than Viaoda Libre would be.
 - **Scale:** in the artwork the script stands about 4.5 times as tall as the capitals beside it. Keep the jump big. Nothing sits halfway between the two.
-- **Star:** a four-point star inside one O of a phrase, as the pieces do in small capitals. Use it for the venue and for "Questions". The same star, in red, marks the open tab.
+- **Star:** Camiro draws a four-point star inside every O and Q of the large capitals. Don't add another. The same star, in red, marks the open tab.
 
 | Step | Size on a 1440 px screen | On a phone |
 |---|---|---|
-| Names | 204 px | 98 px |
-| Script, opening | 148 px | 51 px |
-| Script, section | 112 px | 51 px |
-| Heading | 86 px | 43 px |
-| Detail | 39 px | 30 px |
-| Label, caption | 16 to 19 px | 15 to 16 px |
+| Names | 302 px | 101 px |
+| Script, opening | 109 px | 32 px |
+| Script, section | 72 px | 35 px |
+| Heading | 91 px | 53 px |
+| Detail | 49 px | 40 px |
+| Label, caption | 16 to 19 px | 15 to 18 px |
 | Reading | 20 px | 18 px |
 
 ## Spacing

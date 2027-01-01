@@ -842,12 +842,13 @@
         font-family: var(--script);
         font-weight: 500;
         font-style: normal;
+        /* the capitals and tails reach far outside this box, by about 0.8em
+           above and 1.2em below, so the margins around it are large */
         line-height: 1;
-        letter-spacing: -0.035em;
-        word-spacing: 0.12em;
+        letter-spacing: -0.055em;
         text-transform: none;
         color: var(--red);
-        -webkit-text-stroke: 0.028em var(--red);
+        -webkit-text-stroke: 0.03em var(--red);
         paint-order: stroke fill;
         margin: 0;
       }
@@ -874,21 +875,45 @@
         font-size: 1rem;
       }
 
-      /* the star inside an O, for the names of places */
-      .o {
-        position: relative;
+      /* ---- lettering: both voices are pictures, one per word, because the
+              fonts can't be served from a web page. Each picture is sized in
+              em and takes up only the room a word of text would, so phrases
+              wrap and line up like text. The real words sit beside them in
+              .vh. How to add a word is in DESIGN.md. */
+      .hand img,
+      .caps img {
+        display: inline-block;
+        width: auto;
+        max-width: none;
       }
 
-      :where(:root:not([data-theme="hacker"])) .o::after {
-        content: "";
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        width: 0.2em;
-        height: 0.2em;
-        transform: translate(-50%, -42%);
-        background: currentColor;
-        clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+      /* drawn 1.9em above the baseline and 1.5em below, 0.8em before the word
+         and 1em after it */
+      .hand img {
+        height: 3.4em;
+        margin: -1.125em -0.47em -1.275em -0.8em;
+        vertical-align: -0.225em;
+      }
+
+      .hand img:last-child {
+        margin-right: -1em;
+      }
+
+      /* the empty edge of a picture can reach past the screen */
+      .doorway,
+      .masthead,
+      .lead {
+        overflow-x: clip;
+      }
+
+      .caps img {
+        height: 1em;
+        margin: 0 0.19em 0 -0.03em;
+        vertical-align: -0.24em;
+      }
+
+      .caps img:last-child {
+        margin-right: -0.03em;
       }
 
       .vh {
@@ -957,10 +982,10 @@
         gap: var(--gap);
         align-items: end;
         border: 0;
-        padding: calc(var(--hail) * 0.62) var(--margin) 0;
-        --hail: clamp(3.1rem, 10.3vw, 10.2rem);
+        padding: calc(var(--hail) * 1.68) var(--margin) 0;
+        --hail: clamp(2.6rem, 7.6vw, 7.5rem);
         /* 59% of the page, or less when the screen is too short for that */
-        --portrait: clamp(380px, min(53vw, (100svh - var(--hail) - 90px) * 1.2), 780px);
+        --portrait: clamp(380px, min(53vw, (100svh - var(--hail) * 1.68 - 90px) * 1.2), 780px);
       }
 
       :where(:root:not([data-theme="hacker"])) .doorway-plate {
@@ -989,7 +1014,7 @@
 
       :where(:root:not([data-theme="hacker"])) .doorway-hail .macro {
         position: absolute;
-        top: calc(var(--hail) * 0.12);
+        top: calc(var(--hail) * 1.03);
         right: calc(var(--margin) + 0.06em);
         font-size: var(--hail);
         white-space: nowrap;
@@ -1002,7 +1027,7 @@
 
       :where(:root:not([data-theme="hacker"])) .enter {
         margin: 0;
-        font-size: clamp(1.7rem, 2.9vw, 2.6rem);
+        font-size: clamp(2.2rem, 3.8vw, 3.4rem);
         text-decoration: underline;
         text-decoration-thickness: 1px;
         text-decoration-color: transparent;
@@ -1025,36 +1050,40 @@
       }
 
       :where(:root:not([data-theme="hacker"])) .masthead h1 {
-        font-size: clamp(4.1rem, 14.2vw, 14rem);
-        letter-spacing: -0.02em;
-        line-height: 0.86;
+        font-size: clamp(6rem, 21vw, 20rem);
+        letter-spacing: -0.01em;
+        line-height: 0.8;
       }
 
-      :where(:root:not([data-theme="hacker"])) .masthead h1 > br {
+      :where(:root:not([data-theme="hacker"])) .names-hack {
         display: none;
       }
 
-      :where(:root:not([data-theme="hacker"])) .masthead h1 .amp {
-        margin: 0 0.16em;
-        font-size: 0.6em;
-        vertical-align: 0.14em;
-        color: inherit;
+      :where(:root:not([data-theme="hacker"])) .masthead h1 .caps {
+        white-space: nowrap;
       }
 
-      :where(:root:not([data-theme="hacker"])) .amp-hack {
-        display: none;
+      :where(:root:not([data-theme="hacker"])) .masthead h1 .caps img[alt="+"] {
+        /* the plus is smaller than the names, and stands clear of them */
+        height: 0.6em;
+        margin-inline: 0.05em;
+        vertical-align: -0.04em;
+      }
+
+      :where(:root:not([data-theme="hacker"])) .masthead h1 .caps img:first-child {
+        margin-right: 0;
       }
 
       :where(:root:not([data-theme="hacker"])) .masthead .script {
         width: fit-content;
-        margin: -0.16em 0.06em 0 auto;
-        font-size: clamp(2.7rem, 8.2vw, 8rem);
+        margin: 0.5em 0.06em 1.2em auto;
+        font-size: clamp(2.2rem, 5.4vw, 5.3rem);
         white-space: nowrap;
       }
 
       :where(:root:not([data-theme="hacker"])) .masthead .lede {
         max-width: 24em;
-        margin: clamp(20px, 3vw, 40px) 0 0 auto;
+        margin: 0 0 0 auto;
         font-size: 1.15em;
         text-align: right;
       }
@@ -1121,8 +1150,8 @@
 
       :where(:root:not([data-theme="hacker"])) section > h2,
       :where(:root:not([data-theme="hacker"])) footer h2 {
-        font-size: clamp(2.7rem, 6vw, 5.4rem);
-        letter-spacing: -0.01em;
+        font-size: clamp(3.3rem, 6.3vw, 5.9rem);
+        letter-spacing: 0;
         margin: 0 0 clamp(18px, 2.4vw, 32px);
       }
 
@@ -1144,14 +1173,14 @@
         position: relative;
         z-index: 1;
         width: fit-content;
-        font-size: clamp(3rem, 7.8vw, 7.7rem);
-        margin: 0 0 0.42em;
-        padding-top: 0.1em;
-        letter-spacing: -0.035em;
+        font-size: clamp(2.6rem, 5vw, 5rem);
+        margin: 0 0 1.25em;
+        padding-top: 0.85em;
+        letter-spacing: -0.055em;
       }
 
       :where(:root:not([data-theme="hacker"])) .pictured > h2 {
-        margin: 0 0 -0.34em clamp(24px, 9vw, 150px);
+        margin: 0 0 -0.34em clamp(24px, 8vw, 130px);
       }
 
       :where(:root:not([data-theme="hacker"])) .pictured > .photo {
@@ -1281,8 +1310,8 @@
       :where(:root:not([data-theme="hacker"])) .facts .value,
       :where(:root:not([data-theme="hacker"])) .roster dt {
         margin: 6px 0 10px;
-        font-size: clamp(1.9rem, 2.7vw, 2.5rem);
-        line-height: 1;
+        font-size: clamp(2.5rem, 3.4vw, 3.2rem);
+        line-height: 0.92;
       }
 
       :where(:root:not([data-theme="hacker"])) .facts dt,
@@ -1353,12 +1382,12 @@
         :where(:root:not([data-theme="hacker"])) .doorway {
           grid-template-columns: minmax(0, 1fr);
           gap: 18px;
-          --hail: 13vw;
-          padding-top: calc(var(--hail) * 1.02);
+          --hail: 8.2vw;
+          padding-top: calc(var(--hail) * 1.9);
         }
 
         :where(:root:not([data-theme="hacker"])) .doorway-hail .macro {
-          top: calc(var(--hail) * 0.42);
+          top: calc(var(--hail) * 1.2);
         }
 
         :where(:root:not([data-theme="hacker"])) .doorway-plate {
@@ -1370,20 +1399,12 @@
         }
 
         :where(:root:not([data-theme="hacker"])) .masthead h1 {
-          font-size: 25vw;
-        }
-
-        :where(:root:not([data-theme="hacker"])) .masthead h1 > br {
-          display: revert;
-        }
-
-        :where(:root:not([data-theme="hacker"])) .masthead h1 .amp {
-          margin-right: 0;
+          font-size: 26vw;
         }
 
         :where(:root:not([data-theme="hacker"])) .masthead .script {
-          margin-top: 0.1em;
-          font-size: 11.2vw;
+          margin-top: 0.6em;
+          font-size: 6.4vw;
         }
 
         :where(:root:not([data-theme="hacker"])) .lead {
@@ -1391,10 +1412,18 @@
         }
 
         :where(:root:not([data-theme="hacker"])) .lead > h2 {
-          font-size: 13vw;
+          margin-left: 0.3em;
+          font-size: 9vw;
+          /* wraps to two lines: open enough that one line's tails clear the
+             next line's letters. The taller box needs smaller margins. */
+          line-height: 1.95;
+          margin-bottom: 0.75em;
+          padding-top: 0.35em;
+          text-wrap: balance;
         }
 
         :where(:root:not([data-theme="hacker"])) .pictured > h2 {
+          margin-bottom: -0.8em;
           margin-left: calc(var(--spine) * 0.6);
         }
 
@@ -1417,6 +1446,11 @@
       @media (max-width: 560px) {
         /* one row, so the bar that follows you down the page stays slim. The
            star has no room here; the open tab is the red one. */
+        :where(:root:not([data-theme="hacker"])) .strip {
+          gap: 2px 14px;
+          font-size: 0.92rem;
+        }
+
         :where(:root:not([data-theme="hacker"])) .tabs {
           justify-content: space-between;
           gap: 0 9px;
@@ -1691,7 +1725,7 @@
         margin: 0 0.3em;
       }
 
-      [data-theme="hacker"] .masthead h1 > br {
+      [data-theme="hacker"] .masthead h1 .names-hack br {
         display: none;
       }
 
@@ -2283,16 +2317,16 @@
           </div>
         </div>
         <div class="doorway-hail">
-          <p class="macro"><span class="paper">Oh hello <em>there</em></span><span class="hack cursor">&gt; oh hello <em>there</em></span></p>
-          <span class="enter telemetry"><span class="paper">Enter</span><span class="hack">[ press enter ]</span></span>
+          <p class="macro"><span class="paper"><span class="vh">Oh hello there</span><span class="hand" aria-hidden="true"><img src="/assets/wedding/lettering/hand-oh-cap.webp" width="1064" height="816" alt="Oh" /><img src="/assets/wedding/lettering/hand-hello.webp" width="1209" height="816" alt="hello" /><img src="/assets/wedding/lettering/hand-there.webp" width="1341" height="816" alt="there" /></span></span><span class="hack cursor">&gt; oh hello <em>there</em></span></p>
+          <span class="enter telemetry"><span class="paper"><span class="vh">Enter</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/enter.svg" width="1892" height="1000" alt="Enter" /></span></span><span class="hack">[ press enter ]</span></span>
         </div>
       </a>
     </div>
 
     <main id="invitation">
       <header class="masthead">
-        <h1 class="macro"><span class="hack">$ whoami<br /></span>Kyle<span class="amp"><span class="paper">+</span><span class="amp-hack">&amp;</span></span><br />Elise</h1>
-        <p class="script paper">are getting married</p>
+        <h1 class="macro"><span class="paper"><span class="vh">Kyle + Elise</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/kyle.svg" width="1439" height="1000" alt="Kyle" /><img src="/assets/wedding/lettering/plus.svg" width="342" height="1000" alt="+" /><img src="/assets/wedding/lettering/elise.svg" width="1656" height="1000" alt="Elise" /></span></span><span class="hack">$ whoami<br /></span><span class="names-hack">Kyle<span class="amp">&amp;</span><br />Elise</span></h1>
+        <p class="script paper"><span class="vh">are getting married</span><span class="hand" aria-hidden="true"><img src="/assets/wedding/lettering/hand-are.webp" width="721" height="578" alt="are" /><img src="/assets/wedding/lettering/hand-getting.webp" width="1032" height="578" alt="getting" /><img src="/assets/wedding/lettering/hand-married.webp" width="1279" height="578" alt="married" /></span></p>
         <div class="lettering hack">
           <scroll-art
             class="hack"
@@ -2315,7 +2349,7 @@
         aria-labelledby="tab-rsvp"
       >
       <section class="bay lead">
-        <h2><span class="paper">Are you coming?</span><span class="hack">rsvp --status</span></h2>
+        <h2><span class="paper"><span class="vh">Are you coming?</span><span class="hand" aria-hidden="true"><img src="/assets/wedding/lettering/hand-are-cap.webp" width="980" height="578" alt="Are" loading="lazy" /><img src="/assets/wedding/lettering/hand-you.webp" width="762" height="578" alt="you" loading="lazy" /><img src="/assets/wedding/lettering/hand-coming-q.webp" width="1349" height="578" alt="coming?" loading="lazy" /></span></span><span class="hack">rsvp --status</span></h2>
         <p class="prose">
           <span class="paper">Hold that thought. Replies are not open yet, and this is where you
           will find them when they are.</span><span class="hack">replies are not open yet. this is where you will find them when they are.</span>
@@ -2324,17 +2358,17 @@
         <dl class="facts">
           <div>
             <dt class="telemetry">RSVP</dt>
-            <span class="value">Not open</span>
+            <span class="value"><span class="paper"><span class="vh">Not open</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/not.svg" width="1517" height="1000" alt="Not" loading="lazy" /><img src="/assets/wedding/lettering/open.svg" width="1902" height="1000" alt="open" loading="lazy" /></span></span><span class="hack">Not open</span></span>
             <dd><span class="paper">You will hear from us. You will hear from us a lot.</span><span class="hack">you will hear from us when it opens</span></dd>
           </div>
           <div>
             <dt class="telemetry">Until then</dt>
-            <span class="value">Save the date</span>
+            <span class="value"><span class="paper"><span class="vh">Save the date</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/save.svg" width="1438" height="1000" alt="Save" loading="lazy" /><img src="/assets/wedding/lettering/the.svg" width="1195" height="1000" alt="the" loading="lazy" /><img src="/assets/wedding/lettering/date.svg" width="1548" height="1000" alt="date" loading="lazy" /></span></span><span class="hack">Save the date</span></span>
             <dd><span class="paper">Friday, July 9, 2027, from 6 PM to midnight.</span><span class="hack">friday, july 9, 2027, 18:00 to 00:00</span></dd>
           </div>
           <div>
             <dt class="telemetry">Allergies</dt>
-            <span class="value">We will ask</span>
+            <span class="value"><span class="paper"><span class="vh">We will ask</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/we.svg" width="929" height="1000" alt="We" loading="lazy" /><img src="/assets/wedding/lettering/will.svg" width="1418" height="1000" alt="will" loading="lazy" /><img src="/assets/wedding/lettering/ask.svg" width="1138" height="1000" alt="ask" loading="lazy" /></span></span><span class="hack">We will ask</span></span>
             <dd><span class="paper">There will be a place for them when you reply.</span><span class="hack">there will be a place for them when you reply</span></dd>
           </div>
         </dl>
@@ -2348,7 +2382,7 @@
         aria-labelledby="tab-day"
       >
       <section class="bay lead pictured">
-        <h2><span class="paper">How the evening goes</span><span class="hack">cat the-day.txt</span></h2>
+        <h2><span class="paper"><span class="vh">How the evening goes</span><span class="hand" aria-hidden="true"><img src="/assets/wedding/lettering/hand-how-cap.webp" width="951" height="578" alt="How" loading="lazy" /><img src="/assets/wedding/lettering/hand-the.webp" width="700" height="578" alt="the" loading="lazy" /><img src="/assets/wedding/lettering/hand-evening.webp" width="1232" height="578" alt="evening" loading="lazy" /><img src="/assets/wedding/lettering/hand-goes.webp" width="808" height="578" alt="goes" loading="lazy" /></span></span><span class="hack">cat the-day.txt</span></h2>
         <figure class="photo paper">
           <picture class="picture">
             <source
@@ -2399,22 +2433,22 @@
         <dl class="facts">
           <div>
             <dt class="telemetry"><span class="paper"><time datetime="18:00">6 PM</time></span><span class="hack"><time datetime="18:00">18:00</time></span></dt>
-            <span class="value">Ceremony</span>
+            <span class="value"><span class="paper"><span class="vh">Ceremony</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/ceremony.svg" width="3734" height="1000" alt="Ceremony" loading="lazy" /></span></span><span class="hack">Ceremony</span></span>
             <dd><span class="paper">We get married. This is the part to be on time for.</span><span class="hack">please be on time</span></dd>
           </div>
           <div>
             <dt class="telemetry">Then</dt>
-            <span class="value">Cocktail hour</span>
+            <span class="value"><span class="paper"><span class="vh">Cocktail hour</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/cocktail.svg" width="3602" height="1000" alt="Cocktail" loading="lazy" /><img src="/assets/wedding/lettering/hour.svg" width="2002" height="1000" alt="hour" loading="lazy" /></span></span><span class="hack">Cocktail hour</span></span>
             <dd><span class="paper">A drink in one hand, something small to eat in the other.</span><span class="hack">drinks and small bites</span></dd>
           </div>
           <div>
             <dt class="telemetry">After that</dt>
-            <span class="value">Dinner</span>
+            <span class="value"><span class="paper"><span class="vh">Dinner</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/dinner.svg" width="2234" height="1000" alt="Dinner" loading="lazy" /></span></span><span class="hack">Dinner</span></span>
             <dd><span class="paper">Sitting down, with several courses to share. Pace yourself.</span><span class="hack">seated, several courses to share</span></dd>
           </div>
           <div>
             <dt class="telemetry"><span class="paper">Until midnight</span><span class="hack"><time datetime="00:00">until 00:00</time></span></dt>
-            <span class="value">Dancing</span>
+            <span class="value"><span class="paper"><span class="vh">Dancing</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/dancing.svg" width="3088" height="1000" alt="Dancing" loading="lazy" /></span></span><span class="hack">Dancing</span></span>
             <dd><span class="paper">There is a DJ. This is why we bring up your shoes.</span><span class="hack">with a dj</span></dd>
           </div>
         </dl>
@@ -2422,14 +2456,12 @@
         <dl class="facts">
           <div>
             <dt class="telemetry">Date</dt>
-            <span class="value"
-              ><time datetime="2027-07-09">July 9, 2027</time></span
-            >
+            <span class="value"><span class="paper"><time datetime="2027-07-09"><span class="vh">July 9, 2027</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/july.svg" width="1253" height="1000" alt="July" loading="lazy" /><img src="/assets/wedding/lettering/9-c.svg" width="643" height="1000" alt="9," loading="lazy" /><img src="/assets/wedding/lettering/2027.svg" width="1758" height="1000" alt="2027" loading="lazy" /></span></time></span><span class="hack"><time datetime="2027-07-09">July 9, 2027</time></span></span>
             <dd><span class="paper">The Friday. Clear the evening.</span><span class="hack">friday</span></dd>
           </div>
           <div>
             <dt class="telemetry">Place</dt>
-            <span class="value"><span class="paper"><span class="vh">Rule of Thirds</span><span aria-hidden="true">Rule <span class="o">o</span>f Thirds</span></span><span class="hack">Rule of Thirds</span></span>
+            <span class="value"><span class="paper"><span class="vh">Rule of Thirds</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/rule.svg" width="1521" height="1000" alt="Rule" loading="lazy" /><img src="/assets/wedding/lettering/of.svg" width="1128" height="1000" alt="of" loading="lazy" /><img src="/assets/wedding/lettering/thirds.svg" width="2289" height="1000" alt="Thirds" loading="lazy" /></span></span><span class="hack">Rule of Thirds</span></span>
             <dd>
               <address>
                 29 Norman Ave<br />
@@ -2444,7 +2476,7 @@
           </div>
           <div>
             <dt class="telemetry">Dress code</dt>
-            <span class="value">Cocktail attire</span>
+            <span class="value"><span class="paper"><span class="vh">Cocktail attire</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/cocktail.svg" width="3602" height="1000" alt="Cocktail" loading="lazy" /><img src="/assets/wedding/lettering/attire.svg" width="2006" height="1000" alt="attire" loading="lazy" /></span></span><span class="hack">Cocktail attire</span></span>
             <dd><span class="paper">Wear shoes you can dance in. We will be checking.</span><span class="hack">wear shoes you can dance in</span></dd>
           </div>
         </dl>
@@ -2458,7 +2490,7 @@
         aria-labelledby="tab-next"
       >
       <section class="bay lead">
-        <h2><span class="paper">The next day</span><span class="hack">cat next-day.txt</span></h2>
+        <h2><span class="paper"><span class="vh">The next day</span><span class="hand" aria-hidden="true"><img src="/assets/wedding/lettering/hand-the-cap.webp" width="729" height="578" alt="The" loading="lazy" /><img src="/assets/wedding/lettering/hand-next.webp" width="775" height="578" alt="next" loading="lazy" /><img src="/assets/wedding/lettering/hand-day.webp" width="735" height="578" alt="day" loading="lazy" /></span></span><span class="hack">cat next-day.txt</span></h2>
         <figure class="art hack">
           <scroll-art
             class="hack"
@@ -2477,19 +2509,17 @@
         <dl class="facts">
           <div>
             <dt class="telemetry">Date</dt>
-            <span class="value"
-              ><time datetime="2027-07-10">July 10, 2027</time></span
-            >
+            <span class="value"><span class="paper"><time datetime="2027-07-10"><span class="vh">July 10, 2027</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/july.svg" width="1253" height="1000" alt="July" loading="lazy" /><img src="/assets/wedding/lettering/10-c.svg" width="915" height="1000" alt="10," loading="lazy" /><img src="/assets/wedding/lettering/2027.svg" width="1758" height="1000" alt="2027" loading="lazy" /></span></time></span><span class="hack"><time datetime="2027-07-10">July 10, 2027</time></span></span>
             <dd><span class="paper">The Saturday. Recover first.</span><span class="hack">saturday</span></dd>
           </div>
           <div>
             <dt class="telemetry">Time</dt>
-            <span class="value"><time datetime="16:00">Around 4 PM</time></span>
+            <span class="value"><span class="paper"><time datetime="16:00"><span class="vh">Around 4 PM</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/around.svg" width="2807" height="1000" alt="Around" loading="lazy" /><img src="/assets/wedding/lettering/4.svg" width="521" height="1000" alt="4" loading="lazy" /><img src="/assets/wedding/lettering/pm.svg" width="909" height="1000" alt="PM" loading="lazy" /></span></time></span><span class="hack"><time datetime="16:00">Around 4 PM</time></span></span>
             <dd><span class="paper">Loosely. It is brunch.</span><span class="hack">approximate</span></dd>
           </div>
           <div>
             <dt class="telemetry">Place</dt>
-            <span class="value">A bar</span>
+            <span class="value"><span class="paper"><span class="vh">A bar</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/a.svg" width="417" height="1000" alt="A" loading="lazy" /><img src="/assets/wedding/lettering/bar.svg" width="1194" height="1000" alt="bar" loading="lazy" /></span></span><span class="hack">A bar</span></span>
             <dd><span class="paper">We will post which one here once it is booked.</span><span class="hack">the address goes here once it is booked</span></dd>
           </div>
         </dl>
@@ -2503,7 +2533,7 @@
         aria-labelledby="tab-travel"
       >
       <section class="bay lead">
-        <h2><span class="paper">Getting there</span><span class="hack">cat travel.txt</span></h2>
+        <h2><span class="paper"><span class="vh">Getting there</span><span class="hand" aria-hidden="true"><img src="/assets/wedding/lettering/hand-getting-cap.webp" width="1149" height="578" alt="Getting" loading="lazy" /><img src="/assets/wedding/lettering/hand-there.webp" width="1341" height="816" alt="there" loading="lazy" /></span></span><span class="hack">cat travel.txt</span></h2>
         <figure class="art hack">
           <scroll-art
             class="hack"
@@ -2523,7 +2553,7 @@
         <dl class="facts">
           <div>
             <dt class="telemetry">Subway</dt>
-            <span class="value">G to Nassau Av</span>
+            <span class="value"><span class="paper"><span class="vh">G to Nassau Av</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/g.svg" width="689" height="1000" alt="G" loading="lazy" /><img src="/assets/wedding/lettering/to.svg" width="1145" height="1000" alt="to" loading="lazy" /><img src="/assets/wedding/lettering/nassau.svg" width="2243" height="1000" alt="Nassau" loading="lazy" /><img src="/assets/wedding/lettering/av.svg" width="714" height="1000" alt="Av" loading="lazy" /></span></span><span class="hack">G to Nassau Av</span></span>
             <dd>
               Greenpoint Av works too, and has an elevator. From Manhattan, take
               the L to Bedford Av and walk up through the park.
@@ -2531,7 +2561,7 @@
           </div>
           <div>
             <dt class="telemetry">Flying</dt>
-            <span class="value">LaGuardia</span>
+            <span class="value"><span class="paper"><span class="vh">LaGuardia</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/laguardia.svg" width="3495" height="1000" alt="LaGuardia" loading="lazy" /></span></span><span class="hack">LaGuardia</span></span>
             <dd>
               <span class="paper">Closest by a wide margin. And JFK and Newark are technically…
               options.</span><span class="hack">closest airport. jfk and newark also work</span>
@@ -2539,7 +2569,7 @@
           </div>
           <div>
             <dt class="telemetry">Driving</dt>
-            <span class="value"><span class="paper">Do not</span><span class="hack">not recommended</span></span>
+            <span class="value"><span class="paper"><span class="vh">Do not</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/do.svg" width="1296" height="1000" alt="Do" loading="lazy" /><img src="/assets/wedding/lettering/not.svg" width="1517" height="1000" alt="not" loading="lazy" /></span></span><span class="hack">not recommended</span></span>
             <dd>
               <span class="paper">Street parking in Greenpoint on a Friday night is a character
               test. Take a car service, or reserve a spot in the William
@@ -2553,7 +2583,7 @@
       </div>
 
       <section class="bay">
-        <h2><span class="paper">Where to stay</span><span class="hack">cat hotels.txt</span></h2>
+        <h2><span class="paper"><span class="vh">Where to stay</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/where.svg" width="2099" height="1000" alt="Where" loading="lazy" /><img src="/assets/wedding/lettering/to.svg" width="1145" height="1000" alt="to" loading="lazy" /><img src="/assets/wedding/lettering/stay.svg" width="1391" height="1000" alt="stay" loading="lazy" /></span></span><span class="hack">cat hotels.txt</span></h2>
         <figure class="art hack">
           <scroll-art
             class="hack"
@@ -2580,7 +2610,7 @@
         <dl class="facts">
           <div>
             <dt class="telemetry">Option 01</dt>
-            <span class="value">The William Vale</span>
+            <span class="value"><span class="paper"><span class="vh">The William Vale</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/the.svg" width="1195" height="1000" alt="The" loading="lazy" /><img src="/assets/wedding/lettering/william.svg" width="2422" height="1000" alt="William" loading="lazy" /><img src="/assets/wedding/lettering/vale.svg" width="1410" height="1000" alt="Vale" loading="lazy" /></span></span><span class="hack">The William Vale</span></span>
             <dd>
               Williamsburg waterfront, rooftop pool, and a very photogenic view
               of the skyline.
@@ -2593,7 +2623,7 @@
           </div>
           <div>
             <dt class="telemetry">Option 02</dt>
-            <span class="value">CODA Williamsburg</span>
+            <span class="value"><span class="paper"><span class="vh">CODA Williamsburg</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/coda.svg" width="2256" height="1000" alt="CODA" loading="lazy" /><img src="/assets/wedding/lettering/williamsburg.svg" width="4597" height="1000" alt="Williamsburg" loading="lazy" /></span></span><span class="hack">CODA Williamsburg</span></span>
             <dd>
               Right on McCarren Park, between Williamsburg and Greenpoint.
               <a
@@ -2605,7 +2635,7 @@
           </div>
           <div>
             <dt class="telemetry">Option 03</dt>
-            <span class="value">The Hoxton</span>
+            <span class="value"><span class="paper"><span class="vh">The Hoxton</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/the.svg" width="1195" height="1000" alt="The" loading="lazy" /><img src="/assets/wedding/lettering/hoxton.svg" width="2968" height="1000" alt="Hoxton" loading="lazy" /></span></span><span class="hack">The Hoxton</span></span>
             <dd>
               Williamsburg, in an old water-tower factory. Laser Wolf is on the
               roof, if you can get in.
@@ -2627,7 +2657,7 @@
         aria-labelledby="tab-us"
       >
       <section class="bay lead">
-        <h2><span class="paper">The household</span><span class="hack">cat household.txt</span></h2>
+        <h2><span class="paper"><span class="vh">The household</span><span class="hand" aria-hidden="true"><img src="/assets/wedding/lettering/hand-the-cap.webp" width="729" height="578" alt="The" loading="lazy" /><img src="/assets/wedding/lettering/hand-household.webp" width="1452" height="578" alt="household" loading="lazy" /></span></span><span class="hack">cat household.txt</span></h2>
         <p class="prose">
           Four years in and still enthusiastic about each other, which everyone
           assures us is the entire trick. We live in Brooklyn with a cat and a
@@ -2636,17 +2666,17 @@
 
         <dl class="roster">
           <div>
-            <dt>Elise</dt>
+            <dt><span class="paper"><span class="vh">Elise</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/elise.svg" width="1656" height="1000" alt="Elise" loading="lazy" /></span></span><span class="hack">Elise</span></dt>
             <span class="tag telemetry">Unit 01</span>
             <dd><span class="paper">Outvoted by the pets regularly.</span><span class="hack">outvoted by the pets</span></dd>
           </div>
           <div>
-            <dt>Kyle</dt>
+            <dt><span class="paper"><span class="vh">Kyle</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/kyle.svg" width="1439" height="1000" alt="Kyle" loading="lazy" /></span></span><span class="hack">Kyle</span></dt>
             <span class="tag telemetry">Unit 02</span>
             <dd><span class="paper">Same. They run our household.</span><span class="hack">also outvoted</span></dd>
           </div>
           <div>
-            <dt>Leo</dt>
+            <dt><span class="paper"><span class="vh">Leo</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/leo.svg" width="1466" height="1000" alt="Leo" loading="lazy" /></span></span><span class="hack">Leo</span></dt>
             <span class="tag telemetry">Cat</span>
             <dd><span class="paper">Black, silent, fundamentally unknowable.</span><span class="hack">black, quiet</span></dd>
             <scroll-art
@@ -2658,7 +2688,7 @@
             ></scroll-art>
           </div>
           <div>
-            <dt>Sierra</dt>
+            <dt><span class="paper"><span class="vh">Sierra</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/sierra.svg" width="2114" height="1000" alt="Sierra" loading="lazy" /></span></span><span class="hack">Sierra</span></dt>
             <span class="tag telemetry">Dog</span>
             <dd><span class="paper">Mischievous demon. Here for treats and a good time.</span><span class="hack">likes treats and snow</span></dd>
             <scroll-art
@@ -2750,7 +2780,7 @@
       </div>
 
       <section class="bay">
-        <h2><span class="paper">Enjoy these pictures of us being cute</span><span class="hack">ls pictures/</span></h2>
+        <h2><span class="paper"><span class="vh">Enjoy these pictures of us being cute</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/enjoy.svg" width="1990" height="1000" alt="Enjoy" loading="lazy" /><img src="/assets/wedding/lettering/these.svg" width="1926" height="1000" alt="these" loading="lazy" /><img src="/assets/wedding/lettering/pictures.svg" width="3135" height="1000" alt="pictures" loading="lazy" /><img src="/assets/wedding/lettering/of.svg" width="1128" height="1000" alt="of" loading="lazy" /><img src="/assets/wedding/lettering/us.svg" width="823" height="1000" alt="us" loading="lazy" /><img src="/assets/wedding/lettering/being.svg" width="1980" height="1000" alt="being" loading="lazy" /><img src="/assets/wedding/lettering/cute.svg" width="1800" height="1000" alt="cute" loading="lazy" /></span></span><span class="hack">ls pictures/</span></h2>
         <p class="prose">
           <span class="paper">There is no "our story" section on this website. Nobody has ever
           finished reading one.</span><span class="hack">a few photos of us.</span>
@@ -2884,7 +2914,7 @@
     </div>
 
     <footer>
-      <h2><span class="paper"><span class="vh">Questions</span><span aria-hidden="true">Questi<span class="o">o</span>ns</span></span><span class="hack">man questions</span></h2>
+      <h2><span class="paper"><span class="vh">Questions</span><span class="caps" aria-hidden="true"><img src="/assets/wedding/lettering/questions.svg" width="3915" height="1000" alt="Questions" loading="lazy" /></span></span><span class="hack">man questions</span></h2>
       <p class="prose">
         <span class="paper">Text us. If you don’t have our numbers, that is itself an answer, but
         find Kyle on the internet and we will sort it out.</span><span class="hack">text us. if you do not have our numbers, look kyle up online.</span>
